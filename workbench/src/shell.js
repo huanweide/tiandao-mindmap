@@ -42,7 +42,7 @@ function renderTitlebar() {
   dom.titlebar.appendChild(el('div', { class: 'tb-left' }, [
     el('div', { class: 'tb-mark', text: '书' }),
     el('div', { class: 'tb-brand' }, [
-      el('strong', { text: (m.app && m.app.name) || '天道书阁' }),
+      el('strong', { text: (m.app && m.app.name) || '复习图书馆' }),
       el('span', { text: 'Workbench' }),
     ]),
     el('span', { class: 'tb-ver', text: 'v' + ((m.app && m.app.version) || '—') }),

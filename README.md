@@ -1,6 +1,5 @@
-# 复习资料图书馆
+# 复习图书馆
 > 🌐 English: [README_EN.md](./README_EN.md)
-
 
 统一复习资料项目（v1.8.2）：导入 PDF / PPT / Word / 图片 → 建一本书 → 大模型把整本书**整体分析**（不分层）→ 可层层展开的思维导图 + 题型分类索引。桌面端 / HTTP / DSH 插件 / 专家形态都只是这个统一项目的入口，共用同一套 `core/`。一句话定位：
 
@@ -25,13 +24,15 @@
 - **密钥一次配好**：服务端单一权威（环境变量 `SILICONFLOW_API_KEY` 或本机 `library/settings.json`），前端只看到掩码；界面里能一键「找模型」列出账号全部模型。DSH / 专家宿主各自的 `DSH_LLM_*` / `REVIEW_LLM_*` 也自动识别。
 - **可移植**：DSH 插件不再写死作者本机路径，`__AUTO__` + 安装戳记让同一份插件源码在任何机器上都能找到统一核心。
 
-| 书架 | 思维导图 | 概览 |
-|---|---|---|
-| ![书架](docs/screenshots/shelf.png) | ![思维导图](docs/screenshots/mindmap.png) | ![概览](docs/screenshots/overview.png) |
+> 以下截图均为 2026-12 真机实拍：2 本书、25 份资料、146 道题、193 张题图，全部来自本地真实书库，非示意图。
 
-| 导图缩放 | 思路点拨（不给答案） | 就地阅读器 |
+| 工作台首页 | 书架 | 思维导图 |
 |---|---|---|
-| ![导图缩放](docs/screenshots/gif-map-zoom.gif) | ![思路点拨](docs/screenshots/gif-study-hint.gif) | ![阅读器](docs/screenshots/gif-reader.gif) |
+| ![工作台首页](docs/screenshots/workbench-home-2026-12.png) | ![书架](docs/screenshots/shelf-2026-12.png) | ![思维导图](docs/screenshots/mindmap-2026-12.png) |
+
+| 题型索引（真实题卡） | 导图缩放 | 思路点拨（不给答案） | 就地阅读器 |
+|---|---|---|---|
+| ![题型索引](docs/screenshots/question-index-2026-12.png) | ![导图缩放](docs/screenshots/gif-map-zoom.gif) | ![思路点拨](docs/screenshots/gif-study-hint.gif) | ![阅读器](docs/screenshots/gif-reader.gif) |
 
 ## 核心能力
 
@@ -262,7 +263,7 @@ LIBRARY_ROOT=xxx node scripts/seed-library.js
 ## 目录结构
 
 ```
-复习资料图书馆/
+复习图书馆/
   lib/store.js        落盘核心（书/资料/回收站/学习产物）— 纯 Node
   lib/insight.js      本地提示词驱动提纲（层权重 + 关键词）
   lib/study.js        统一引擎（边界/双引擎/来源双标/去重/校验/重试/降级/脱敏/批改/巩固卷）

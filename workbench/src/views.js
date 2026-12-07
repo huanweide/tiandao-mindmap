@@ -43,7 +43,7 @@ function viewHome(root) {
   const analyzedBooks = books.filter(b => b.analyzed).length;
 
   root.appendChild(el('div', { class: 'hero' }, [
-    el('div', { class: 'hero-kicker', text: '天道书阁 · 备考工作台' }),
+    el('div', { class: 'hero-kicker', text: '复习图书馆 · 备考工作台' }),
     el('h1', { text: '把书读成题，把题练到会。' }),
     el('p', { class: 'hero-p', text:
       '课件和作业整本分析成思维导图、题卡与考点；练习先答后揭，答完按记忆曲线排下次复习时间。' }),
@@ -707,7 +707,7 @@ function viewSettings(root) {
 function viewAbout(root) {
   const s = get(), m = s.manifest || {}, st = s.state || {};
   root.appendChild(el('div', { class: 'view-head' }, [el('div', {}, [el('h2', { text: '关于与形态地图' }), el('p', { class: 'sub', text: '为什么 APP / DSH / Skills 是同一个东西' })])]));
-  root.appendChild(card(m.app ? m.app.name + ' · v' + m.app.version : '天道书阁', [
+  root.appendChild(card(m.app ? m.app.name + ' · v' + m.app.version : '复习图书馆', [
     el('p', { class: 'para', text: '唯一核心 = 仓库根 core/。五种形态都只是入口，不是各自带一份引擎；能力清单只在 core/capabilities.js 定义一次，应用协议只在 core/app-host.js 实现一次。' }),
   ]));
   root.appendChild(el('div', { class: 'section-title', text: '形态地图' }));

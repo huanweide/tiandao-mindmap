@@ -21,7 +21,7 @@
 const CAPS = require('./capabilities');
 
 const APP_ID = 'tiandao-workbench';
-const APP_NAME = '天道书阁';
+const APP_NAME = '复习图书馆';
 const PROTOCOL_VERSION = 1;
 
 // 视图元数据：只描述「界面怎么摆」，不定义能力。

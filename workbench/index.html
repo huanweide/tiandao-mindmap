@@ -4,15 +4,27 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#3457d5" />
-<title>天道书阁 · Workbench</title>
+<title>复习图书馆 · Workbench</title>
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
 <link rel="shortcut icon" href="../favicon.svg" type="image/svg+xml" />
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="stylesheet" href="./src/style.css" />
+<link rel="stylesheet" href="./src/classroom.css" />
+<!-- 主题在渲染前定，避免深色模式先闪一下白（源自 CS-Notes/website/templates/index.html，原样搬）。
+     state.js 之后读同一个 wb-theme，两处判据必须一致：dark / system+prefers-dark。 -->
+<script>
+  try {
+    var t = localStorage.getItem('wb-theme') || 'system';
+    var d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = d ? 'dark' : 'light';
+    var density = localStorage.getItem('wb-density');
+    if (density === 'compact') document.documentElement.dataset.density = 'compact';
+  } catch (e) {}
+</script>
 <!-- 宿主可选注入：DSH 面板 / 任意嵌入方在加载本模块前设置 window.__WORKBENCH_BASE__。
      不设则按 host.js 的探测顺序走 Electron IPC 或同源 /api/app。 -->
 </head>
-<body data-theme="light">
+<body>
   <div id="app">
     <div class="boot" style="display:grid;place-items:center;height:100vh;color:#8793a8;font:14px sans-serif">
       正在启动应用…

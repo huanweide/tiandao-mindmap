@@ -19,8 +19,10 @@ import { answerLetter, optionLetter, judge, splitDesc, hintFor } from './study-h
 import { openReader } from './reader.mjs';
 import { withRename, withMove, emptyLayer } from './structure-layer.mjs';
 import { buildExamPackHtml } from './exam-pack.mjs';
+import { mountClassroom } from './classroom.mjs';
 
 const TABS = [
+  { id: 'classroom', label: '课堂' },
   { id: 'map', label: '思维导图' },
   { id: 'outline', label: '提纲讲解' },
   { id: 'types', label: '题型' },
@@ -199,7 +201,7 @@ function findNodeByTitle(tree, title) {
 export async function mountBookspace(root, bookId, params) {
   const S = {
     id: String(bookId || ''),
-    tab: TABS.some((t) => t.id === (params && params.tab)) ? params.tab : 'map',
+    tab: TABS.some((t) => t.id === (params && params.tab)) ? params.tab : 'classroom',
     analysis: null,
     quiz: null,
     practice: null,
@@ -606,6 +608,7 @@ export async function mountBookspace(root, bookId, params) {
 
   /* ---------------- 中间：页签 ---------------- */
   function buildMain() {
+    if (S.tab !== 'classroom') shell.classList.remove('cl-mode');
     const head = el('div', { class: 'bs-head' }, [
       el('div', { class: 'bs-tabs' }, TABS.map((t) => el('button', {
         class: 'bs-tab' + (S.tab === t.id ? ' on' : ''),
@@ -621,6 +624,14 @@ export async function mountBookspace(root, bookId, params) {
     const body = el('div', { class: 'bs-body' });
     mainEl.appendChild(body);
     if (S.loading) { body.appendChild(el('div', { class: 'bs-loading', text: '读取这本书…' })); return; }
+    if (S.tab === 'classroom') {
+      shell.classList.add('cl-mode');
+      mountClassroom(body, {
+        bookId: S.id, analysis: S.analysis, book: S.book,
+        onExit: () => go('library'),
+      });
+      return;
+    }
     if (S.tab === 'map') return renderMap(body);
     if (S.tab === 'outline') return renderOutline(body);
     if (S.tab === 'types') return renderTypes(body);

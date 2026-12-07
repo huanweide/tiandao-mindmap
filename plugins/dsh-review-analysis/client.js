@@ -195,7 +195,7 @@ window.__ModuleLoader__.load({
         ].map(([k, label]) => h('button', { type: 'button', key: k,
           className: 'dsra-ptab' + (tab === k ? ' is-active' : ''), onClick: () => setTab(k) }, label))),
         tab === 'app'
-          ? h('iframe', { className: 'dsra-appframe', src: appSrc, title: '天道书阁 Workbench',
+          ? h('iframe', { className: 'dsra-appframe', src: appSrc, title: '复习图书馆 Workbench',
               allow: 'clipboard-write', loading: 'lazy' })
           : h('div', { className: 'dsra-statepane' }, [
               h('div', { className: 'dsra-banner' }, t('hintAnalyze')),
