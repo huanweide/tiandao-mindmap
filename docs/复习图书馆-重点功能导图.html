@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复习图书馆·重点功能 · 交互思维导图</title>
+<style>/* =========================================================
+   考点罗盘 · 设计系统（先立后写，禁内联 style）
+   纯本地、0 外链、0 web font CDN、0 统计埋点
+   ========================================================= */
+
+/* ---------- 页面切换：非激活页隐藏（修复：此前缺失导致所有页叠加显示） ---------- */
+.hidden { display: none !important; }
+
+/* ---------- Tokens ---------- */
+:root {
+  /* 字体栈：中文优先，系统字体，无外链 */
+  --font-zh: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* 字阶：基准 15px */
+  --fs-xs: 12px; --fs-sm: 13px; --fs-base: 15px; --fs-md: 17px; --fs-lg: 20px; --fs-xl: 26px; --fs-2xl: 32px;
+
+  /* 间距：4px 基数 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+
+  /* 圆角 */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-pill: 999px;
+
+  /* 阴影（原型全无 → 一眼扁平，这里补层次）*/
+  --sh-1: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  --sh-2: 0 4px 12px rgba(16,24,40,.10), 0 2px 4px rgba(16,24,40,.06);
+  --sh-3: 0 12px 32px rgba(16,24,40,.14);
+
+  /* 品牌色：冷静蓝（罗盘意象）*/
+  --brand: #2F6FED;
+  --brand-weak: #EAF1FE;
+  --brand-strong: #1B4FC4;
+
+  /* ▲ 重点色：暖琥珀，从正文中跳出 */
+  --accent: #E8920E;
+  --accent-weak: #FDF3E0;
+
+  /* 语义色：答对绿 / 答错红（考试域通用，非股票域）*/
+  --ok: #1F9D55; --ok-weak: #E7F6EE;
+  --bad: #D64545; --bad-weak: #FBEAEA;
+  --self: #B0740A; --self-weak: #FBF1DD;
+
+  /* 中性灰阶：三级文字 + 强/弱描边 */
+  --ink-1: #1A2230;   /* 主文字 */
+  --ink-2: #4B5566;   /* 次文字 */
+  --ink-3: #6B7280;   /* 辅助（对比度≥4.5:1，不用浅灰）*/
+  --line: #E3E8EF;    /* 弱描边 */
+  --line-2: #D2D9E3;  /* 强描边 */
+  --surface: #FFFFFF;  /* 卡片/表面 */
+  --surface-2: #F6F8FB;/* 页面底 */
+  --surface-3: #EEF2F8;/* 凹陷/分组底 */
+
+  --maxw: 1440px;     /* 超宽屏限宽 */
+}
+
+/* ---------- 暗色主题 ---------- */
+[data-theme="dark"] {
+  --brand: #5B8DF6; --brand-weak: #16243F; --brand-strong: #8FB0FF;
+  --accent: #F0A93A; --accent-weak: #33270F;
+  --ok: #36B86A; --ok-weak: #0F2A1C; --bad: #EF6B6B; --bad-weak: #321616;
+  --self: #E0A93A; --self-weak: #2E2410;
+  --ink-1: #E8EDF5; --ink-2: #B7C0CE; --ink-3: #8A93A3;
+  --line: #2A3340; --line-2: #3A4554;
+  --surface: #161C26; --surface-2: #0F141C; --surface-3: #1E2530;
+  --sh-1: 0 1px 2px rgba(0,0,0,.4); --sh-2: 0 4px 14px rgba(0,0,0,.5); --sh-3: 0 12px 32px rgba(0,0,0,.6);
+}
+
+/* ---------- 基础 ---------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font-zh); font-size: var(--fs-base); line-height: 1.65;
+  color: var(--ink-1); background: var(--surface-2);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--brand); text-decoration: none; }
+h1,h2,h3 { margin: 0 0 var(--sp-3); font-weight: 700; line-height: 1.3; }
+p { margin: 0 0 var(--sp-3); }
+
+/* 跳到主内容（a11y）*/
+.skip-link { position: absolute; left: -999px; top: 0; }
+.skip-link:focus { left: var(--sp-3); top: var(--sp-3); z-index: 50; background: var(--brand); color:#fff; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-sm); }
+
+/* ---------- 顶栏 + 标签 ---------- */
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: var(--sp-3) var(--sp-5); display: flex; align-items: center; gap: var(--sp-4);
+  position: sticky; top: 0; z-index: 30;
+}
+.brand { font-size: var(--fs-xl); font-weight: 800; letter-spacing: .5px; color: var(--brand); white-space: nowrap; }
+.brand .dot { color: var(--accent); }
+.subtitle { font-size: var(--fs-sm); color: var(--ink-3); flex: 1; min-width: 0; }
+.subtitle b { color: var(--ink-2); }
+.steps { display: inline; }
+.theme-toggle {
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2);
+  width: 38px; height: 38px; border-radius: var(--r-pill); cursor: pointer; font-size: var(--fs-md);
+  display: grid; place-items: center; flex: none;
+}
+.theme-toggle:hover { border-color: var(--brand); color: var(--brand); }
+.theme-toggle:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+.tabs { display: flex; gap: var(--sp-1); padding: var(--sp-2) var(--sp-5); background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 57px; z-index: 20; overflow-x: auto; }
+.tab {
+  border: 0; background: transparent; color: var(--ink-2); font-size: var(--fs-base);
+  padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pill); cursor: pointer; white-space: nowrap; font-family: inherit;
+}
+.tab:hover { background: var(--surface-3); }
+.tab.is-active { background: var(--brand); color: #fff; font-weight: 600; }
+.tab:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- 容器 ---------- */
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: var(--sp-5); }
+
+/* ---------- 卡片 / 面板 ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); padding: var(--sp-5); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-4); }
+.highlight { background: var(--accent-weak); border: 1px solid rgba(232,144,14,.35); border-color: color-mix(in srgb, var(--accent) 35%, transparent); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); color: var(--ink-1); }
+.empty { color: var(--ink-3); padding: var(--sp-6); text-align: center; }
+.skeleton { background: linear-gradient(90deg,var(--surface-3),var(--surface-2),var(--surface-3)); border-radius: var(--r-sm); height: 14px; margin: var(--sp-2) 0; }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  border: 0; background: var(--brand); color: #fff; font-size: var(--fs-base); font-weight: 600;
+  padding: var(--sp-2) var(--sp-5); border-radius: var(--r-md); cursor: pointer; font-family: inherit;
+  transition: background .15s, transform .05s;
+}
+.btn:hover { background: var(--brand-strong); }
+.btn:active { transform: translateY(1px); }
+.btn--ghost { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line-2); }
+.btn--ghost:hover { border-color: var(--brand); color: var(--brand); background: var(--surface); }
+.btn:focus-visible, .btn--ghost:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* ---------- 标签 / 药丸 ---------- */
+.tag { display: inline-block; font-size: var(--fs-xs); color: var(--ink-2); background: var(--surface-3); border-radius: var(--r-pill); padding: 2px var(--sp-3); margin: 0 4px 4px 0; }
+.tag--accent { background: var(--accent-weak); color: var(--accent); font-weight: 700; }
+.pill {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 var(--sp-2);
+  border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); color: var(--ink-2);
+  font-size: var(--fs-sm); cursor: pointer; font-family: inherit;
+}
+.pill:hover { border-color: var(--brand); color: var(--brand); }
+.pill.is-done { background: var(--ok-weak); border-color: rgba(31,157,85,.4); border-color: color-mix(in srgb,var(--ok) 40%,transparent); color: var(--ok); }
+.pill.is-wrong { background: var(--bad-weak); border-color: rgba(214,69,69,.4); border-color: color-mix(in srgb,var(--bad) 40%,transparent); color: var(--bad); }
+.pill.is-current { outline: 2px solid var(--brand); outline-offset: 1px; color: var(--brand); }
+.pill:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- 表单控件 ---------- */
+.field { font-family: inherit; font-size: var(--fs-base); color: var(--ink-1); background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
+.field:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; border-color: var(--brand); }
+select.field { cursor: pointer; }
+.label { font-size: var(--fs-sm); color: var(--ink-3); margin-right: var(--sp-2); }
+
+/* ---------- 考纲：三栏布局 ---------- */
+.layout-3col { display: grid; grid-template-columns: 220px 1fr 280px; gap: var(--sp-5); align-items: start; }
+.tree { display: flex; flex-direction: column; gap: var(--sp-1); position: sticky; top: 110px; }
+.tree .pill, .tree .tab-like { text-align: left; }
+.tree-btn { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); cursor: pointer; color: var(--ink-2); font-family: inherit; font-size: var(--fs-sm); text-align: left; }
+.tree-btn:hover { border-color: var(--brand); color: var(--brand); }
+.tree-btn.is-active { background: var(--brand-weak); border-color: var(--brand); color: var(--brand-strong); font-weight: 600; }
+.tree-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+.kg-toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-4); }
+.kg-toolbar .search { flex: 1; min-width: 180px; }
+.kg-count { font-size: var(--fs-sm); color: var(--ink-3); }
+.kg-group { margin-bottom: var(--sp-5); }
+.kg-sec { font-size: var(--fs-sm); color: var(--ink-3); font-weight: 700; margin: var(--sp-3) 0 var(--sp-2); position: sticky; top: 110px; background: var(--surface-2); padding: var(--sp-1) 0; }
+.kg-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.kg-table th { text-align: left; font-size: var(--fs-xs); color: var(--ink-3); background: var(--surface-3); padding: var(--sp-2) var(--sp-3); font-weight: 700; }
+.kg-table td { padding: var(--sp-2) var(--sp-3); border-top: 1px solid var(--line); vertical-align: top; font-size: var(--fs-sm); }
+.kg-table tr.is-hot { background: var(--accent-weak); }
+.kg-id { font-family: var(--font-mono); color: var(--ink-3); white-space: nowrap; }
+.kg-text { color: var(--ink-1); }
+.kg-type { color: var(--ink-3); white-space: nowrap; }
+
+/* ---------- 单题卡（练习 / 模拟考共用）---------- */
+.qsheet { max-width: 760px; margin: 0 auto; }
+.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-2); padding: var(--sp-6); }
+.qhead { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: var(--sp-3); }
+.stem { font-size: var(--fs-md); line-height: 1.8; margin-bottom: var(--sp-4); color: var(--ink-1); }
+.opts { display: flex; flex-direction: column; gap: var(--sp-2); }
+.opt { display: flex; align-items: center; gap: var(--sp-3); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); min-height: 44px; cursor: pointer; background: var(--surface); }
+.opt:hover { border-color: var(--brand); }
+.opt input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
+.opt:focus-within { outline: 3px solid var(--brand); outline-offset: 1px; }
+textarea.field { width: 100%; min-height: 130px; resize: vertical; line-height: 1.7; }
+.qbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-4); }
+.qcount { margin-left: auto; font-size: var(--fs-sm); color: var(--ink-3); }
+
+/* 结果区 */
+.result { margin-top: var(--sp-4); border-top: 1px dashed var(--line-2); padding-top: var(--sp-4); }
+.verdict { font-weight: 700; font-size: var(--fs-md); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); margin-bottom: var(--sp-3); }
+.verdict.ok { background: var(--ok-weak); color: var(--ok); }
+.verdict.bad { background: var(--bad-weak); color: var(--bad); }
+.verdict.self { background: var(--self-weak); color: var(--self); }
+.blk { font-size: var(--fs-sm); margin-bottom: var(--sp-2); }
+.blk b { color: var(--ink-2); }
+.blk span, .blk { color: var(--ink-1); }
+
+/* ---------- 模拟考进度（顶部 sticky 子头）---------- */
+.exam-subhead { position: sticky; top: 110px; z-index: 15; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.exam-progress { flex: 1; min-width: 160px; }
+.exam-progress .bar { height: 8px; background: var(--surface-3); border-radius: var(--r-pill); overflow: hidden; }
+.exam-progress .fill { height: 100%; background: var(--brand); width: 0; transition: width .2s; }
+.exam-progress .lab { font-size: var(--fs-sm); color: var(--ink-2); margin-top: 2px; }
+.pillrow { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-3) 0; }
+
+/* 薄弱点汇总 */
+.weak-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: var(--sp-3); margin-top: var(--sp-3); }
+.weak-card { border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-3); background: var(--surface); }
+.weak-card .ch { font-size: var(--fs-sm); color: var(--ink-3); }
+.weak-card .pct { font-size: var(--fs-lg); font-weight: 800; }
+.weak-card.is-low .pct { color: var(--bad); }
+.weak-card.is-mid .pct { color: var(--accent); }
+.weak-card.is-high .pct { color: var(--ok); }
+
+/* 错题/已掌握开关 */
+.switch { display: inline-flex; align-items: center; gap: var(--sp-2); cursor: pointer; font-size: var(--fs-sm); color: var(--ink-2); }
+.switch input { width: 16px; height: 16px; accent-color: var(--brand); }
+
+/* 资料说明页 */
+.doc { max-width: 820px; margin: 0 auto; line-height: 1.85; }
+.doc h2 { font-size: var(--fs-lg); margin-top: var(--sp-6); }
+.doc ul { padding-left: var(--sp-5); }
+.doc li { margin-bottom: var(--sp-2); }
+
+/* 页脚 */
+.foot { text-align: center; color: var(--ink-3); font-size: var(--fs-xs); padding: var(--sp-6); }
+
+/* ---------- 响应式三断点 ---------- */
+/* 平板 768–1199：左树收顶部横滑 chips，右侧说明降级 */
+@media (max-width: 1199px) {
+  .layout-3col { grid-template-columns: 1fr; }
+  .tree { position: static; flex-direction: row; flex-wrap: wrap; margin-bottom: var(--sp-4); }
+  .tree-btn { flex: 1 1 auto; }
+  .col-side { order: 3; }
+}
+/* 手机 <768：单栏，章节 sticky 横滑 chips，提交/交卷固定底栏 */
+@media (max-width: 767px) {
+  .topbar { padding: var(--sp-2) var(--sp-3); flex-wrap: nowrap; }
+  .subtitle { display: none; }
+  .wrap { padding: var(--sp-3); }
+  .tabs { top: 54px; padding: var(--sp-2) var(--sp-3); }
+  .tabs .tab { padding: var(--sp-2) var(--sp-3); }
+  .kg-sec { top: 95px; }
+  .exam-subhead { top: 95px; }
+  /* 单题操作底栏：手机固定 */
+  .qcard { padding: var(--sp-4); }
+  .qbar.sticky-bottom { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: var(--sp-3); margin: var(--sp-4) calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+  .qcount { margin-left: 0; width: 100%; }
+}
+
+/* ---------- 焦点环 / 动效降级 ---------- */
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: var(--r-sm); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* 小屏隐藏长副标题 */
+@media (max-width: 520px) {
+  .brand { font-size: var(--fs-lg); }
+  .steps { display: none; }
+}
+
+/* ---------- 备考中心 Dashboard ---------- */
+.dash-hero { display: flex; gap: var(--sp-6); align-items: center; flex-wrap: wrap; margin-bottom: var(--sp-5); }
+.dash-hero-main { flex: 1 1 280px; }
+.dash-hero-main h2 { font-size: var(--fs-xl); margin-bottom: var(--sp-2); }
+.dash-sub { color: var(--ink-2); margin-bottom: var(--sp-4); max-width: 46ch; }
+.dash-stats { display: grid; grid-template-columns: repeat(5, minmax(72px, 1fr)); gap: var(--sp-3); flex: 1 1 320px; }
+.stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-3); text-align: center; }
+.stat-n { font-size: var(--fs-xl); font-weight: 800; color: var(--brand); line-height: 1.1; }
+.stat-d { font-size: var(--fs-sm); color: var(--ink-3); font-weight: 600; }
+.stat-l { font-size: var(--fs-xs); color: var(--ink-3); margin-top: 2px; }
+
+.mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--sp-4); }
+.mod-card { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); padding: var(--sp-5); cursor: pointer; font-family: inherit; color: var(--ink-1); transition: transform .12s, box-shadow .15s, border-color .15s; }
+.mod-card:hover { transform: translateY(-2px); box-shadow: var(--sh-2); border-color: var(--brand); }
+.mod-card:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.mod-ico { font-size: 28px; margin-bottom: var(--sp-2); }
+.mod-title { font-size: var(--fs-md); font-weight: 700; margin-bottom: var(--sp-1); }
+.mod-desc { font-size: var(--fs-sm); color: var(--ink-3); margin-bottom: var(--sp-3); min-height: 2.6em; }
+.mod-go { font-size: var(--fs-sm); color: var(--brand); font-weight: 600; }
+
+/* ---------- 统计 ---------- */
+.stat-hero, .legend { margin-bottom: var(--sp-5); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); }
+.legend .lg { font-size: var(--fs-sm); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.legend .lg i { width: 10px; height: 10px; border-radius: 3px; background: var(--brand); display: inline-block; }
+
+/* ---------- 分段控件 / 星标 ---------- */
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-pill); overflow: hidden; }
+.seg-btn { border: 0; background: var(--surface); color: var(--ink-2); padding: var(--sp-2) var(--sp-4); cursor: pointer; font-family: inherit; font-size: var(--fs-sm); }
+.seg-btn:hover { background: var(--surface-3); }
+.seg-btn.is-active { background: var(--brand); color: #fff; font-weight: 600; }
+.seg-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: -2px; }
+.star { border: 0; background: transparent; color: var(--ink-3); cursor: pointer; font-size: var(--fs-md); line-height: 1; padding: 2px 4px; margin-left: auto; }
+.star.is-on { color: var(--accent); }
+.star:hover { color: var(--accent); }
+.star:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; border-radius: var(--r-sm); }
+
+/* ---------- 错题本条目 ---------- */
+.wrong-item { margin-bottom: var(--sp-3); }
+.wrong-head { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: var(--sp-2); }
+.wrong-stem { color: var(--ink-1); font-size: var(--fs-base); line-height: 1.7; }
+.wrong-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-3); }
+.wrong-explain { margin-top: var(--sp-3); border-top: 1px dashed var(--line-2); padding-top: var(--sp-3); }
+
+/* ---------- 设置 ---------- */
+.set-row { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-2); flex-wrap: wrap; }
+.set-label { font-weight: 700; min-width: 56px; }
+
+/* ---------- 模拟考计时 ---------- */
+.exam-timer { font-size: var(--fs-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.exam-timer.is-warn { color: var(--accent); font-weight: 700; }
+.exam-timer.is-over { color: var(--bad); font-weight: 700; }
+.exam-ring { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none; }
+.exam-ring svg { display: block; }
+
+/* ---------- 活动热力图（GitHub 式，纯 div，0 依赖）---------- */
+.heatmap { margin-top: var(--sp-3); }
+.heat-grid { display: flex; gap: 3px; overflow-x: auto; padding-bottom: var(--sp-2); }
+.heat-week { display: flex; flex-direction: column; gap: 3px; }
+.heat-cell { width: 13px; height: 13px; border-radius: 3px; background: var(--surface-3); flex: none; }
+.heat-cell.h0 { background: var(--surface-3); }
+.heat-cell.h1 { background: rgba(47,111,237,.35); }
+.heat-cell.h2 { background: rgba(47,111,237,.65); }
+.heat-cell.h3 { background: var(--brand); }
+[data-theme="dark"] .heat-cell.h1 { background: rgba(91,141,246,.35); }
+[data-theme="dark"] .heat-cell.h2 { background: rgba(91,141,246,.6); }
+[data-theme="dark"] .heat-cell.h3 { background: var(--brand); }
+.heat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-3); }
+.heat-legend .hlg { display: inline-flex; align-items: center; gap: 4px; }
+.heat-legend .hlg i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.heat-legend .hlg i.h0 { background: var(--surface-3); }
+.heat-legend .hlg i.h1 { background: rgba(47,111,237,.35); }
+.heat-legend .hlg i.h2 { background: rgba(47,111,237,.65); }
+.heat-legend .hlg i.h3 { background: var(--brand); }
+
+/* ---------- 章节掌握度条形 ---------- */
+.sub-h { font-size: var(--fs-base); color: var(--ink-2); margin: var(--sp-5) 0 var(--sp-3); }
+.chbar { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-2); }
+.chbar-row { display: grid; grid-template-columns: 120px 1fr 52px; align-items: center; gap: var(--sp-3); }
+.chbar-lab { font-size: var(--fs-sm); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chbar-track { height: 10px; background: var(--surface-3); border-radius: var(--r-pill); overflow: hidden; }
+.chbar-fill { height: 100%; border-radius: var(--r-pill); background: var(--brand); transition: width .25s; }
+.chbar-fill.is-low { background: var(--bad); }
+.chbar-fill.is-mid { background: var(--accent); }
+.chbar-fill.is-high { background: var(--ok); }
+.chbar-fill.is-none { background: var(--surface-3); }
+.chbar-pct { font-size: var(--fs-sm); font-weight: 700; text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chbar-pct.is-low { color: var(--bad); }
+.chbar-pct.is-mid { color: var(--accent); }
+.chbar-pct.is-high { color: var(--ok); }
+@media (max-width: 520px) { .chbar-row { grid-template-columns: 84px 1fr 44px; gap: var(--sp-2); } }
+
+/* ---------- 考试历史（逐题复盘）---------- */
+.hist-list { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-3); }
+.hist-item { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
+.hist-head { width: 100%; border: 0; background: var(--surface-2); color: var(--ink-1); text-align: left; padding: var(--sp-3) var(--sp-4); cursor: pointer; font-family: inherit; font-size: var(--fs-sm); display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
+.hist-head:hover { background: var(--surface-3); }
+.hist-head:focus-visible { outline: 3px solid var(--brand); outline-offset: -2px; }
+.hist-go { color: var(--brand); font-weight: 700; white-space: nowrap; }
+.hist-detail { padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line); }
+
+/* ---------- Dashboard / 统计 移动端 ---------- */
+@media (max-width: 767px) {
+  .dash-stats { grid-template-columns: repeat(3, 1fr); }
+  .dash-hero { padding: var(--sp-4); }
+  .mod-grid { grid-template-columns: repeat(2, 1fr); }
+  .card { padding: var(--sp-4); }
+}
+@media (max-width: 420px) {
+  .dash-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ============ 书架层 ============ */
+#bookshelf { padding: var(--sp-6) var(--sp-5) var(--sp-8); max-width: var(--maxw); margin: 0 auto; }
+.shelf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-6); flex-wrap: wrap; }
+.shelf-title { font-size: var(--fs-2xl); margin: 0; letter-spacing: -.02em; }
+.shelf-sub { color: var(--ink-3); margin: var(--sp-1) 0 0; font-size: var(--fs-base); }
+.shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-6); }
+
+/* 书本封面（拟物 + 书脊） */
+.book-cover {
+  position: relative; display: flex; height: 260px; border: 0; padding: 0; cursor: pointer;
+  border-radius: 4px 10px 10px 4px; overflow: hidden; text-align: left;
+  background: var(--cover, #2f6f4f); color: #fff;
+  box-shadow: var(--sh-2); transition: transform .18s ease, box-shadow .18s ease;
+  font-family: var(--font-zh);
+}
+.book-cover:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: var(--sh-3); }
+.book-cover:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.book-spine { width: 14px; flex: 0 0 14px; background: rgba(0,0,0,.22); box-shadow: inset -3px 0 6px rgba(0,0,0,.25); }
+.book-face { flex: 1; padding: var(--sp-5) var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); }
+.book-face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 55%, rgba(255,255,255,.10) 60%, transparent 66%); pointer-events: none; }
+.book-subject { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .12em; opacity: .85; }
+.book-name { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; margin-top: var(--sp-2); }
+.book-desc { font-size: var(--fs-sm); opacity: .9; margin-top: auto; }
+.book-meta { font-size: var(--fs-xs); opacity: .8; border-top: 1px solid rgba(255,255,255,.25); padding-top: var(--sp-2); }
+
+/* ============ 模态 ============ */
+.modal-overlay { position: fixed; inset: 0; background: rgba(16,24,40,.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: var(--sp-4); }
+.modal { background: var(--surface); color: var(--ink-1); border-radius: var(--r-lg); box-shadow: var(--sh-3); width: min(460px, 100%); padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-2); }
+.modal h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-xl); }
+.modal .label { font-size: var(--fs-sm); color: var(--ink-2); margin-top: var(--sp-3); }
+.modal .field { width: 100%; }
+.color-row { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.swatch.is-on { border-color: var(--ink-1); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink-1); }
+
+/* ============ 参考资料 ============ */
+.ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
+.ref-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; }
+.ref-ico { font-size: 28px; }
+.ref-name { font-weight: 600; color: var(--ink-1); }
+.ref-type { font-size: var(--fs-xs); color: var(--ink-3); letter-spacing: .08em; }
+.ref-frame { width: 100%; height: 70vh; border: 1px solid var(--line); border-radius: var(--r-md); margin-top: var(--sp-3); background: #fff; }
+.ref-how { margin-top: var(--sp-4); }
+.ref-how ol { padding-left: var(--sp-5); }
+.ref-how li { margin-bottom: var(--sp-2); }
+.ref-how code { background: var(--surface-3); padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: var(--fs-sm); }
+
+/* 顶栏返回按钮 */
+#back-shelf { margin-left: auto; }
+.btn--ghost { background: transparent; border: 1px solid var(--line-2); color: var(--ink-2); }
+
+/* ============ 天道书院 · 书馆能力扩展（只追加，不改上方罗盘基底）============ */
+/* 引文核验徽章 */
+.quote-badge { display: inline-block; font-size: var(--fs-xs); padding: 2px 8px; border-radius: var(--r-sm); vertical-align: middle; white-space: nowrap; }
+.quote-badge.ok { color: var(--ok); background: rgba(31,157,85,.12); }
+.quote-badge.warn { color: var(--accent); background: rgba(232,146,14,.12); }
+.quote-blk { border-left: 3px solid var(--accent); }
+/* 知识点大全（收敛后的核心产物①） */
+.digest-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
+.digest-head h2 { margin: 0 0 var(--sp-1); }
+/* 分析目标勾选 */
+.target-choices { display: flex; flex-direction: column; gap: var(--sp-1); margin-top: var(--sp-1); padding: var(--sp-2) var(--sp-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.doc-sec { margin-bottom: var(--sp-4); }
+.doc-sec h3 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); }
+.doc-point { padding: var(--sp-3) 0; border-top: 1px dashed var(--line); }
+.doc-point:first-of-type { border-top: 0; }
+.doc-point-title { font-weight: 600; color: var(--ink-1); font-size: var(--fs-base); margin-bottom: var(--sp-1); }
+.doc-point-detail { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.7; }
+.doc-quote { margin: var(--sp-2) 0 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-left: 3px solid var(--brand); border-radius: var(--r-sm); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.7; }
+.doc-quote-src { margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--ink-3); }
+.doc-quote-miss { margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--ink-3); }
+/* 速通向 */
+.syl-sec { margin-bottom: var(--sp-4); }
+.syl-head { display: flex; align-items: center; gap: var(--sp-3); }
+.syl-head h3 { margin: 0; font-size: var(--fs-lg); }
+.rank { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; border-radius: var(--r-sm); background: var(--brand); color: #fff; font-weight: 700; font-size: var(--fs-sm); }
+.syl-why { color: var(--ink-2); font-size: var(--fs-sm); margin: var(--sp-2) 0; }
+.imp { font-size: var(--fs-xs); color: var(--accent); border: 1px solid var(--accent); border-radius: var(--r-sm); padding: 1px 6px; }
+.syl-row { display: flex; gap: var(--sp-3); font-size: var(--fs-sm); line-height: 1.7; margin-top: var(--sp-1); }
+.syl-row b { flex: 0 0 58px; color: var(--brand); }
+.syl-row span { color: var(--ink-2); }
+/* 导图 */
+.map-tree { margin-top: var(--sp-2); }
+.map-ch { margin-bottom: var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
+.map-sec { margin-left: var(--sp-3); padding: var(--sp-2) 0 var(--sp-2) var(--sp-3); border-left: 2px solid var(--line-2); }
+.map-ch summary, .map-sec summary { cursor: pointer; padding: var(--sp-1) 0; color: var(--ink-1); }
+.map-pts { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-2); }
+.map-point { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--sp-3); }
+.mp-head { display: flex; align-items: center; gap: var(--sp-2); color: var(--ink-1); }
+.mp-desc { font-size: var(--fs-sm); color: var(--ink-2); margin-top: var(--sp-1); }
+.mp-quiz { margin-top: var(--sp-2); display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.mp-q { font-size: var(--fs-xs); padding: 3px 8px; }
+/* 资料：重点标记 */
+.ref-card.is-focus { border-color: var(--accent); }
+.focus-star { color: var(--accent); margin-left: 4px; }
+.ref-note { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.6; }
+.ref-text { white-space: pre-wrap; word-break: break-word; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-4); font-size: var(--fs-sm); line-height: 1.8; max-height: 70vh; overflow: auto; margin-top: var(--sp-3); color: var(--ink-1); }
+.ok-text { color: var(--ok); }
+.warn-text { color: var(--accent); }
+/* 上传区 */
+.upload-zone { margin-top: var(--sp-3); padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-md); }
+.upload-drop { border: 2px dashed var(--line-2); border-radius: var(--r-md); padding: var(--sp-5); text-align: center; color: var(--ink-2); font-size: var(--fs-sm); cursor: pointer; transition: border-color .15s; }
+.upload-drop.is-over { border-color: var(--brand); color: var(--brand); }
+.link-like { color: var(--brand); text-decoration: underline; cursor: pointer; }
+.upload-options { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-1); }
+.upload-options .label { font-size: var(--fs-sm); color: var(--ink-2); }
+/* LLM 设置表单 */
+.llm-form { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-1); }
+.llm-form .label { font-size: var(--fs-sm); color: var(--ink-2); margin-top: var(--sp-2); }
+.llm-form .field { width: 100%; }
+
+/* ===== 统一答案区：参考答案 / 分步解法 / 解析 / 易错点 / 逐字原文 / 依据 ===== */
+.ans-wrap { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-2); }
+.ans-head { display: flex; align-items: center; gap: var(--sp-2); }
+.ans-head b { font-size: var(--fs-sm); color: var(--ink-1); }
+.diff-tag { font-size: 11px; line-height: 1.6; padding: 1px 8px; border-radius: var(--r-pill); border: 1px solid var(--line-2); color: var(--ink-2); }
+.ans-main { font-size: var(--fs-base); line-height: 1.85; color: var(--ink-1); font-weight: 600; padding: var(--sp-3) var(--sp-4); background: var(--surface-2); border-radius: var(--r-md); border-left: 3px solid var(--brand); }
+.ans-sec { padding-left: var(--sp-3); border-left: 2px solid var(--line); }
+.ans-sec.is-pitfall { border-left-color: var(--accent); }
+.ans-sec.is-quote { border-left-color: var(--ok); }
+.ans-sec.is-src { border-left-color: var(--line-2); }
+.ans-label { font-size: var(--fs-xs); color: var(--ink-3); margin-bottom: var(--sp-1); }
+.ans-p { margin: 0; font-size: var(--fs-sm); line-height: 1.9; color: var(--ink-2); }
+.ans-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--sp-2); }
+.ans-steps li { font-size: var(--fs-sm); line-height: 1.85; color: var(--ink-2); }
+.ans-steps li::marker { color: var(--brand); font-weight: 600; }
+.ans-quote { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-radius: var(--r-sm); font-size: var(--fs-sm); line-height: 1.85; color: var(--ink-2); }
+.syl-steps { margin-top: 2px; flex: 1 1 auto; }
+
+/* ===== 知识点大全 · 大纲表格细节（名称/说明/细分子类/题型/可练题号）===== */
+.kp-t { font-weight: 600; color: var(--ink-1); font-size: var(--fs-base); line-height: 1.5; }
+.kp-d { margin-top: 2px; font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.75; }
+.kp-subs { margin: var(--sp-2) 0 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 3px; }
+.kp-subs li { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.7; }
+.kp-subs li b { color: var(--ink-1); font-weight: 600; }
+.kp-nq { margin-top: var(--sp-2); display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.kp-nq.muted { font-size: var(--fs-xs); color: var(--ink-3); }
+.kp-qbtn { padding: 2px 8px; font-size: 12px; line-height: 1.6; }
+.kg-type .tag { margin-right: 2px; }
+
+/* ===== 知识点大全表格：加呼吸感（用户明确要求「知识点之间不要隔得特别近」）===== */
+.kg-table td { padding: var(--sp-4) var(--sp-3); }
+.kg-table tbody tr + tr td { border-top: 1px solid var(--line-2); }
+.kg-id { padding-top: calc(var(--sp-4) + 2px); }
+.kg-id .tag { display: inline-block; margin-top: 4px; }
+.kg-type { white-space: normal; }
+.kg-type .tag { margin: 0 4px 4px 0; }
+.kg-table tr.is-hot .tag--accent { border: 1px solid currentColor; }
+
+/* ===== 独立思维导图工作台 ===== */
+:root { --mm-line: #B9C3D2; --mm-sel: #E8920E; }
+[data-theme="dark"] { --mm-line: #445061; --mm-sel: #F0A93A; }
+.mm-studio { display: flex; flex-direction: column; gap: var(--sp-3); }
+.mm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
+.mm-title { font-size: var(--fs-lg); margin: 0; }
+.mm-sub { margin: 2px 0 0; font-size: var(--fs-xs); color: var(--ink-3); }
+.mm-stats { display: flex; gap: var(--sp-3); font-size: var(--fs-xs); color: var(--ink-3); }
+.mm-stats span { padding: 2px 8px; background: var(--surface-3); border-radius: var(--r-sm); }
+.mm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.mm-btn { padding: 5px 10px; font-size: var(--fs-xs); }
+.mm-sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 2px; }
+.mm-msg { min-height: 20px; margin: 0; font-size: var(--fs-sm); color: var(--brand); }
+.mm-body { display: grid; grid-template-columns: 224px minmax(320px, 1fr) 268px; gap: var(--sp-3); min-height: 620px; }
+.mm-side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.mm-side-head { padding: var(--sp-3); font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2);
+  border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.mm-side-head span { color: var(--ink-3); font-weight: 400; }
+.mm-outline { max-height: 568px; overflow: auto; padding: var(--sp-1) 0; }
+.mm-ol { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; cursor: pointer;
+  padding: 6px 10px; text-align: left; font-size: var(--fs-xs); color: var(--ink-2); }
+.mm-ol:hover { background: var(--surface-2); }
+.mm-ol.is-on { background: var(--brand-weak); color: var(--brand-strong); font-weight: 600; }
+.mm-ol-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.mm-ol-fold { margin-left: auto; color: var(--ink-3); font-family: var(--font-mono); }
+.mm-canvas { position: relative; height: 660px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md);
+  background-color: #F7F9FC;
+  background-image: radial-gradient(#DDE4EE 0.9px, transparent 0.9px);
+  background-size: 26px 26px; cursor: grab; }
+.mm-canvas:active { cursor: grabbing; }
+.mm-canvas-wrap { position: relative; min-width: 0; }
+.mm-detail { position: absolute; right: 12px; bottom: 12px; width: min(330px, 62%);
+  max-height: 210px; overflow: auto; z-index: 3;
+  background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-md);
+  box-shadow: var(--sh-2); padding: var(--sp-4); }
+.mm-detail-h { font-size: var(--fs-md); font-weight: 700; color: var(--ink-1); letter-spacing: .3px;
+  border-left: 3px solid var(--brand); padding-left: var(--sp-3); margin-bottom: var(--sp-2); }
+.mm-detail-b { font-size: var(--fs-base); line-height: 1.9; color: var(--ink-2); white-space: pre-wrap; word-break: break-all; }
+.mm-detail-m { margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--ink-3);
+  border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.mm-node { cursor: move; }
+.mm-node > rect:first-of-type { filter: drop-shadow(0 2px 5px rgba(30,45,70,.10)); }
+.mm-node:hover > rect:first-of-type { filter: drop-shadow(0 4px 9px rgba(30,45,70,.16)); }
+.mm-node.is-moved > rect:first-of-type { stroke-dasharray: 4 2; }
+.mm-port { cursor: crosshair; }
+.mm-port:hover { fill: var(--mm-sel); stroke: var(--mm-sel); }
+.mm-sub { color: var(--ink-2); }
+.mm-props .field { margin-bottom: var(--sp-2); }
+.mm-props .label { display: block; margin: var(--sp-3) var(--sp-3) 0; }
+.mm-props textarea.field { margin: 0 var(--sp-3); width: calc(100% - var(--sp-6)); }
+.mm-props input.field { margin: 0 var(--sp-3); width: calc(100% - var(--sp-6)); }
+.mm-props .kg-type { padding: 0 var(--sp-3); }
+.text-import { margin: var(--sp-2) 0; padding: var(--sp-2); background: var(--surface-2); border-radius: var(--r-sm); }
+.text-import .field { width: 100%; resize: vertical; }
+@media (max-width: 1100px) {
+  .mm-body { grid-template-columns: 1fr; }
+  .mm-canvas { height: 460px; }
+  .mm-outline { max-height: 220px; }
+}
+
+/* ===== 沉浸模式（focus）：上面全收起，画布占满屏，滚轮滑动 ===== */
+.mm-studio.mm-focus { gap: 0; position: relative; }
+.mm-studio.mm-focus .mm-head,
+.mm-studio.mm-focus .mm-toolbar,
+.mm-studio.mm-focus .mm-msg,
+.mm-studio.mm-focus .mm-side { display: none; }
+.mm-studio.mm-focus .mm-body { display: block; min-height: 0; }
+.mm-studio.mm-focus .mm-canvas-wrap { width: 100%; }
+.mm-studio.mm-focus .mm-canvas {
+  height: calc(100vh - 92px); min-height: 560px;
+  border: 0; border-radius: 0; background-color: #F7F9FC;
+}
+/* 悬浮工具条：贴右下，半透明，hover 变实 */
+.mm-float { position: absolute; right: 18px; bottom: 18px; z-index: 6;
+  display: flex; gap: 6px; padding: 6px;
+  background: rgba(255,255,255,.9); border: 1px solid var(--line-2);
+  border-radius: var(--r-pill); box-shadow: var(--sh-2); backdrop-filter: blur(6px); }
+.mm-float button { border: 0; background: transparent; cursor: pointer;
+  font-size: var(--fs-sm); color: var(--ink-2); padding: 6px 11px; border-radius: var(--r-pill); white-space: nowrap; }
+.mm-float button:hover { background: var(--brand-weak); color: var(--brand-strong); }
+/* 点「面板」后临时展开编辑区 */
+.mm-studio.mm-focus.mm-panel-open .mm-head,
+.mm-studio.mm-focus.mm-panel-open .mm-toolbar,
+.mm-studio.mm-focus.mm-panel-open .mm-msg,
+.mm-studio.mm-focus.mm-panel-open .mm-side { display: flex; }
+.mm-studio.mm-focus.mm-panel-open .mm-msg { display: block; }
+.mm-studio.mm-focus.mm-panel-open .mm-body { display: grid;
+  grid-template-columns: 224px minmax(320px,1fr) 268px; }
+.mm-studio.mm-focus.mm-panel-open .mm-canvas { height: calc(100vh - 300px); border: 1px solid var(--line); border-radius: var(--r-md); }
+</style>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--surface-2);font-family:var(--font-zh);color:var(--ink-1)}
+.mm-export{height:100vh}
+#app{height:100vh}
+/* 导出网页只用于查看/交互，隐藏依赖服务端的功能 */
+[data-act="importFile"],[data-act="importText"],[data-act="save"],[data-act="importFile"]~span{display:none!important}
+</style></head><body><div class="mm-export">
+<div id="app"></div></div>
+<script>/**
+ * mindmap.js —— 天道书院 · 独立思维导图工作台（零依赖，纯 SVG）
+ *
+ * 设计判据（2026-11-17 按用户新要求改写，旧判据已作废）：
+ *  1. 默认仍是确定性分层布局（同图同位置，可核对）；但**节点可拖拽**，偏移量 _dx/_dy 存进树、可持久化。
+ *  2. **思维链可拖拽**：从节点右侧连接柄拖到另一节点，即把源节点挂到目标节点下（防环）。
+ *  3. 「自动排列」一键清掉全部偏移，回到确定性布局——自由与可核对不是二选一。
+ *  4. 视觉复刻参考图：横向生长、白底彩框、主干分色、正交折线；明暗主题都可读。
+ *  5. 与书内「知识点大全 · 树形视图」共用书馆树契约 {id,type,title,desc,children}，可互相导入。
+ *  6. LLM 只画导图：调用 /api/mindmap/generate，不走 analyze（不会顺带出题）。
+ *  7. 密钥只从 localStorage 读入内存发请求，不写树、不写日志。
+ *
+ * 对外：window.MindmapStudio.mount(el, opts)
+ *   opts = { id, title, tree, onSave, standalone }
+ */
+(function (global) {
+  'use strict';
+  const KEY_LLM = 'tiandao:llm';
+  const NS = 'http://www.w3.org/2000/svg';
+  const TYPES = ['root', 'chapter', 'section', 'point', 'subtype'];
+  const NEXT = { root: 'chapter', chapter: 'section', section: 'point', point: 'subtype', subtype: 'subtype' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function uid() { return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function cfg() { try { return JSON.parse(localStorage.getItem(KEY_LLM)) || {}; } catch (e) { return {}; } }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /** 内置示例：首次打开不至于空白，可一键清空。内容来自示例书，不是占位假数据。 */
+  function sampleTree() {
+    return {
+      id: 'root', type: 'root', title: '数据结构 · 知识导图', desc: '线性结构、树与图三大主干，及其存储方式与典型算法。', children: [
+        { id: uid(), type: 'chapter', title: '线性结构', desc: '元素之间一对一，含顺序表、链表、栈与队列。', children: [
+          { id: uid(), type: 'section', title: '顺序表与链表', desc: '连续存储与链式存储的取舍，决定随机访问和插入代价。', children: [
+            { id: uid(), type: 'point', title: '顺序表随机访问', desc: '首地址加下标乘元素大小直接定位，时间复杂度 O(1)。', children: [] },
+            { id: uid(), type: 'point', title: '链表插入删除', desc: '改指针即可完成，无需搬移元素，但查找需顺链扫描。', children: [] }
+          ] },
+          { id: uid(), type: 'section', title: '栈与队列', desc: '受限线性表：栈后进先出，队列先进先出。', children: [
+            { id: uid(), type: 'point', title: '栈的应用', desc: '括号匹配、函数调用栈、深度优先遍历都依赖后进先出。', children: [] }
+          ] }
+        ] },
+        { id: uid(), type: 'chapter', title: '树与二叉树', desc: '一对多层次结构，二叉树是本章推演与算法的核心。', children: [
+          { id: uid(), type: 'section', title: '二叉树遍历', desc: '前序、中序、后序与层序四种走法，递归与队列两种实现。', children: [
+            { id: uid(), type: 'point', title: '中序遍历', desc: '左子树、根、右子树；二叉搜索树的中序序列必然有序。', children: [] },
+            { id: uid(), type: 'point', title: '层序遍历', desc: '借助队列按层扩展，是求二叉树宽度与层序序列的基础。', children: [] }
+          ] }
+        ] },
+        { id: uid(), type: 'chapter', title: '查找与排序', desc: '在结构之上讨论效率：比较次数、交换次数与稳定性。', children: [
+          { id: uid(), type: 'section', title: '排序算法比较', desc: '按时间复杂度、空间复杂度与稳定性三个维度对比。', children: [
+            { id: uid(), type: 'point', title: '快速排序', desc: '分治加枢轴划分，平均 O(n log n)，最坏退化为 O(n²)。', children: [] }
+          ] }
+        ] }
+      ]
+    };
+  }
+
+  // ============ 布局 ============
+  // 基准 x 由层级决定，基准 y 由叶子顺序决定，父节点取子节点 y 中位（确定性）。
+  // 拖拽产生 _dx/_dy 覆盖在基准坐标上；「自动排列」清掉偏移即可回到基准。
+  //
+  // 视觉基准（2026-11-17 美化，见 PROCESS/research-导图视觉美化/best-practices.md）：
+  // 字号按层级拉开落差（root22 / 章17 / 节15 / 点13.5），每级说明小一档；
+  // 低饱和莫兰迪六色、后代继承主干色；节点留白加大、圆角卡片、贝塞尔曲线。
+  const NODE_W = 224, GAP_X = 258, PAD_X = 54, PAD_Y = 62, LEAF_GAP = 18;
+  const BRANCH = ['#4E8098', '#C17450', '#5C8D6B', '#7C6A9C', '#A6803E', '#A85F6E'];
+  // 字号层级表：[标题字号, 说明字号, 标题行高, 说明行高, 标题每行字数, 说明每行字数]
+  // 每行字数上限按「节点宽 224 - 左右留白 30 = 194px / 字号」重算。
+  // 旧值 16~21 字是按半角估的，中文全角会横向溢出卡片并压到相邻节点；
+  // 此处取 floor(194/字号)：root 14 / chapter 15 / section 16 / point 17 / subtype 17。
+  const TYPE_FS = {
+    0: [22, 13.5, 29, 19, 10, 14],   // root
+    1: [17, 12.5, 24, 18, 13, 15],   // chapter
+    2: [15, 11.5, 21, 17, 15, 16],   // section
+    3: [13.5, 11, 19, 16, 17, 17],   // point
+    4: [13, 11, 18, 16, 18, 17]      // subtype
+  };
+  function typeStyle(depth) { return TYPE_FS[Math.min(depth, 4)] || TYPE_FS[4]; }
+  function nodeHeight(n, depth) {
+    const S = typeStyle(depth);
+    const t = wrapLines(n.title, S[4], 2);
+    const d = wrapLines(n.desc, S[5], 3);
+    return 15 + t.length * S[2] + (d.length ? d.length * S[3] + 6 : 0) + 15;
+  }
+  function branchColor(i) { return BRANCH[((i | 0) % BRANCH.length + BRANCH.length) % BRANCH.length]; }
+  /** SVG 不自动折行，按字数手工切两行（参考图节点内文字是密排多行） */
+  function wrapLines(s, per, maxLines) {
+    const str = String(s == null ? '' : s).trim();
+    const out = [];
+    for (let i = 0; i < str.length && out.length < (maxLines || 2); i += per) {
+      out.push(str.slice(i, i + per));
+    }
+    if (str.length > per * (maxLines || 2) && out.length) {
+      out[out.length - 1] = out[out.length - 1].slice(0, per - 1) + '…';
+    }
+    return out;
+  }
+  /** 把 srcId 挂到 dstId 之下（思维链拖拽）。返回 {ok,error}；拒绝自挂与成环。 */
+  function reparent(tree, srcId, dstId) {
+    if (String(srcId) === String(dstId)) return { ok: false, error: '不能挂到自己身上' };
+    let src = null, srcParent = null, dst = null;
+    (function find(n, parent) {
+      if (String(n.id) === String(srcId)) { src = n; srcParent = parent; }
+      if (String(n.id) === String(dstId)) dst = n;
+      arr(n.children).forEach(c => find(c, n));
+    })(tree, null);
+    if (!src || !dst) return { ok: false, error: '找不到源节点或目标节点' };
+    if ((function containsDown(n) { return String(n.id) === String(dstId) || arr(n.children).some(containsDown); })(src)) {
+      return { ok: false, error: '不能把父节点挂到自己的子孙下（会成环）' };
+    }
+    if (srcParent) srcParent.children = arr(srcParent.children).filter(x => String(x.id) !== String(srcId));
+    dst.children = arr(dst.children).concat([src]);
+    src.type = NEXT[dst.type] || 'point';
+    delete src._dx; delete src._dy;
+    return { ok: true, from: srcParent ? srcParent.title : '(根)', to: dst.title };
+  }
+  /** 一键回归确定性布局 */
+  function clearOffsets(tree) {
+    let n = 0;
+    (function walk(x) { if (x._dx || x._dy) { delete x._dx; delete x._dy; n++; } arr(x.children).forEach(walk); })(tree);
+    return n;
+  }
+
+  function buildLayout(tree, collapsed) {
+    const hid = collapsed || new Set();
+    const nodes = [];
+    let cursorY = PAD_Y;
+    const rowOf = new Map();
+    function walk(n, depth, parent, branch) {
+      const id = String(n.id || uid());
+      n.id = id;
+      const kids = hid.has(id) ? [] : arr(n.children);
+      const h = nodeHeight(n, depth);
+      let y;
+      if (!kids.length) {
+        // 叶子按各自实际高度累加，说明长的节点不会被下一行盖住
+        y = cursorY;
+        cursorY += h + LEAF_GAP;
+      } else {
+        kids.forEach((k, i) => walk(k, depth + 1, n, depth === 0 ? i : branch));
+        const ys = kids.map(k => rowOf.get(String(k.id))).filter(v => v != null);
+        // 父节点取子树中位：连线长度均衡，不会出现「根在顶、线拉到底」的怪异长竖线。
+        // 大树浏览时靠视口平移定位根（fit 的大图分支），不改布局本身，保持布局确定性。
+        y = ys.length ? (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2 : cursorY;
+        cursorY = Math.max(cursorY, y + h + LEAF_GAP);
+      }
+      rowOf.set(id, y);
+      const bx = PAD_X + depth * GAP_X;
+      const by = y;
+      const dx = Number(n._dx) || 0, dy = Number(n._dy) || 0;
+      nodes.push({
+        id, node: n, depth, branch, bx, by,
+        x: bx + dx, y: by + dy, dx, dy, w: NODE_W, h,
+        childCount: arr(n.children).length, collapsed: hid.has(id)
+      });
+    }
+    walk(tree, 0, null, 0);
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    const links = [];
+    (function linkWalk(n) {
+      const id = String(n.id || '');
+      const kids = hid.has(id) ? [] : arr(n.children);
+      kids.forEach(k => {
+        const p = byId.get(id), c = byId.get(String(k.id));
+        if (p && c) links.push({ from: id, to: String(k.id), x1: p.x + p.w, y1: p.y + p.h / 2, x2: c.x, y2: c.y + c.h / 2, color: branchColor(c.branch), depth: c.depth });
+        linkWalk(k);
+      });
+    })(tree);
+    // nodes 目前是后序收集（子节点先入列）→ 直接当大纲会出现"叶子排在父节点前面"。
+    // 这里按树的先序重排，保证大纲 = 根 → 章 → 节 → 点，与阅读顺序一致。
+    const preorder = [];
+    (function pre(n) {
+      preorder.push(String(n.id || ''));
+      if (!hid.has(String(n.id || ''))) arr(n.children).forEach(pre);
+    })(tree);
+    nodes.sort((a, b) => {
+      const i = preorder.indexOf(a.id), j = preorder.indexOf(b.id);
+      return (i < 0 ? 1e9 : i) - (j < 0 ? 1e9 : j);
+    });
+    const maxY = nodes.reduce((m, n) => Math.max(m, n.y + n.h), 0);
+    const maxX = nodes.reduce((m, n) => Math.max(m, n.x + n.w), 0);
+    return { nodes, links, width: maxX + PAD_X, height: maxY + PAD_Y };
+  }
+
+  // ============ SVG 渲染（卡片式 + 主干分色 + 层级字号 + 贝塞尔曲线）============
+  const FILL = BRANCH;
+  const FONT = '"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif';
+  const MONO = '"SFMono-Regular",Consolas,"Liberation Mono",monospace';
+  function linkPath(l) {
+    // 水平入/出的三次贝塞尔：比折线柔和，符合「曲率30°护眼」基准
+    const dx = Math.max(24, (l.x2 - l.x1) * 0.5);
+    return `M${l.x1},${l.y1} C${l.x1 + dx},${l.y1} ${l.x2 - dx},${l.y2} ${l.x2},${l.y2}`;
+  }
+  /** 单个节点的 SVG（界面与导出共用，保证两处长得一样） */
+  function nodeSVG(n, selectedId, linkMode) {
+    const c = branchColor(n.branch);
+    const on = n.id === selectedId;
+    const isRoot = n.depth === 0, isTrunk = n.depth === 1;
+    const S = typeStyle(n.depth);
+    const [fs, dfs, tlh, dlh, perT, perD] = S;
+    // 层级递进：root 深色实心锚点 / 章彩色实心 / 其余白卡片+左侧色条
+    // 选中态 = 主干色「实心」+ 白字 + 深色粗描边（不再用 #FFF7E8 浅底配白字——
+    // 那会让文字发虚像透明；实底高对比才是「看得清的选中」）。
+    const solid = isRoot || isTrunk;
+    const baseFill = solid ? (isRoot ? '#263746' : c) : '#FFFFFF';
+    const fill = on ? c : baseFill;
+    const stroke = on ? '#263746' : (solid ? c : '#E4E9F0');
+    const ink = on || solid ? '#FFFFFF' : '#1A2230';
+    const subInk = on ? 'rgba(255,255,255,.92)' : (solid ? 'rgba(255,255,255,.86)' : '#6B7280');
+    const tLines = wrapLines(n.node.title, perT, 2);
+    const dLines = wrapLines(n.node.desc, perD, 3);
+    const full = String(n.node.title || '') + (String(n.node.desc || '').trim() ? '：' + String(n.node.desc).trim() : '');
+    const titleSVG = tLines.map((s, i) => `<text x="15" y="${16 + fs + i * tlh}" font-size="${fs}" font-weight="${isRoot ? 700 : (isTrunk ? 600 : 600)}" fill="${ink}" letter-spacing=".3">${esc(s)}</text>`).join('');
+    const descSVG = dLines.map((s, i) => `<text x="15" y="${16 + fs + tLines.length * tlh + i * dlh - 3}" font-size="${dfs}" fill="${subInk}">${esc(s)}</text>`).join('');
+    const badge = n.childCount
+      ? `<text class="mm-badge" data-badge="${esc(n.id)}" x="${n.w - 12}" y="${15 + fs - 4}" text-anchor="end" font-size="${Math.max(11, fs - 2)}" font-family="${MONO}" font-weight="700" fill="${subInk}">${n.collapsed ? '+' + n.childCount : String(n.childCount)}</text>` : '';
+    // 左侧色条：非实心节点用它表达主干归属，比整框描边更克制
+    const bar = solid ? '' : `<rect x="0" y="0" width="4" height="${n.h}" rx="2" fill="${c}" />`;
+    const port = `<circle class="mm-port" data-port="${esc(n.id)}" cx="${n.w}" cy="${n.h / 2}" r="5" fill="#fff" stroke="${c}" stroke-width="1.8" />`;
+    return `<g class="mm-node${on ? ' is-selected' : ''}${n.dx || n.dy ? ' is-moved' : ''}" data-id="${esc(n.id)}" transform="translate(${n.x},${n.y})">
+      <title>${esc(full)}</title>
+      <rect width="${n.w}" height="${n.h}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${on ? 2.6 : 1.3}" />
+      ${bar}${titleSVG}${descSVG}${badge}
+      ${linkMode ? '' : port}
+    </g>`;
+  }
+  function renderSVG(layout, selectedId, scale, ox, oy, linkDraft) {
+    const links = layout.links.map(l =>
+      `<path d="${linkPath(l)}" fill="none" stroke="${l.color}" stroke-opacity=".62" stroke-width="${l.depth === 1 ? 2.4 : 1.6}" />`
+    ).join('');
+    const draft = linkDraft
+      ? `<path d="M${linkDraft.x1},${linkDraft.y1} L${linkDraft.x2},${linkDraft.y2}" fill="none" stroke="#E8920E" stroke-width="2" stroke-dasharray="5 4" />` : '';
+    const boxes = layout.nodes.map(n => nodeSVG(n, selectedId, false)).join('');
+    return `<svg id="mm-svg" width="100%" height="100%" xmlns="${NS}" role="img" aria-label="思维导图" font-family="${FONT}">
+      <rect id="mm-bg" width="100%" height="100%" fill="transparent" />
+      <g transform="translate(${ox},${oy}) scale(${scale})">
+        <g id="mm-links">${links}${draft}</g>
+        <g id="mm-boxes">${boxes}</g>
+      </g>
+    </svg>`;
+  }
+
+  /** 导出为独立 SVG 文件用的完整字符串（无 CSS 变量，颜色写死，离线可看） */
+  function exportSVG(layout, title) {
+    const links = layout.links.map(l =>
+      `<path d="${linkPath(l)}" fill="none" stroke="${l.color}" stroke-opacity=".62" stroke-width="${l.depth === 1 ? 2.4 : 1.6}"/>`
+    ).join('');
+    // 复用与界面完全相同的节点渲染器（linkMode=true 去掉连接柄）
+    const boxes = layout.nodes.map(n => nodeSVG(n, null, true)).join('');
+    const tw = layout.width, th = layout.height;
+    return `<svg xmlns="${NS}" width="${tw}" height="${th}" viewBox="0 0 ${tw} ${th}" font-family="${FONT}"><rect width="100%" height="100%" fill="#FBFCFE"/><g transform="translate(0,46)">${links}${boxes}</g><text x="${PAD_X}" y="28" font-size="19" font-weight="700" fill="#263746" letter-spacing=".5">${esc(title || '知识导图')}</text><text x="${PAD_X}" y="42" font-size="12" fill="#9AA4B2">天道书院 · 交互思维导图导出</text></svg>`;
+  }
+
+  function toMarkdown(tree) {
+    const lines = ['# ' + String(tree.title || '知识导图'), ''];
+    if (tree.desc) lines.push('> ' + String(tree.desc), '');
+    (function walk(ns, d) {
+      ns.forEach(n => {
+        lines.push('  '.repeat(d) + '- **' + String(n.title || '') + '**' + (n.desc ? '：' + String(n.desc) : ''));
+        walk(arr(n.children), d + 1);
+      });
+    })(arr(tree.children), 0);
+    return lines.join('\n');
+  }
+
+  /** 按显示层级构造折叠集合：foldLevel=显示到第几层（root 算第 1 层）。
+   *  foldLevel=3 → 折叠 depth>=2 且有子节点的节点（即 section 的子树收起，只显到 section）。 */
+  function foldSet(tree, foldLevel) {
+    const set = new Set();
+    if (!foldLevel || foldLevel < 1) return set;
+    (function walk(n, depth) {
+      if (depth >= foldLevel - 1 && arr(n.children).length) set.add(String(n.id));
+      arr(n.children).forEach(c => walk(c, depth + 1));
+    })(tree, 0);
+    return set;
+  }
+
+  // ============ 工作台 ============
+  function countTree(n) { return 1 + arr(n && n.children).reduce((s, c) => s + countTree(c), 0); }
+  function mount(el, opts) {
+    const o = opts || {};
+    const focus = o.focus === true; // 沉浸模式：上面全收起，画布占满屏，滚轮上下滑
+    const tree0 = o.tree || sampleTree();
+    // 大树默认折叠深层：全貌时字会缩到看不清，先显 root/章/节轮廓，点右上角数字展开。
+    // 所有入口（app 书架、书内 tab、skill 导出）统一受益，调用方无需各自实现。
+    const autoFold = o.foldLevel == null && !o.collapsed && countTree(tree0) > 20 ? 3 : o.foldLevel;
+    const state = {
+      id: o.id || 'free',
+      title: o.title || '知识导图',
+      tree: tree0,
+      selected: null,
+      collapsed: o.collapsed || foldSet(tree0, autoFold),
+      scale: 1, ox: 16, oy: 16,
+      history: [], dirty: false, busy: false,
+      msg: o.tree ? '' : '当前显示示例导图，可直接编辑，或导入自己的资料。'
+    };
+    el.classList.add('mm-studio');
+    if (focus) el.classList.add('mm-focus');
+    el.innerHTML = `
+      <div class="mm-head">
+        <div><h2 class="mm-title">${esc(state.title)}</h2>
+          <p class="mm-sub">拖节点改位置 · 拖右侧圆点连思维链 · 滚轮缩放 · 一键自动排列</p></div>
+        <div class="mm-stats" id="mm-stats"></div>
+      </div>
+      <div class="mm-toolbar">
+        <button class="btn mm-btn" data-act="addChild">＋ 子节点</button>
+        <button class="btn mm-btn" data-act="addSibling">＋ 同级</button>
+        <button class="btn mm-btn" data-act="rename">改名</button>
+        <button class="btn mm-btn" data-act="delete">删除</button>
+        <span class="mm-sep"></span>
+        <button class="btn mm-btn" data-act="undo">撤销</button>
+        <button class="btn mm-btn" data-act="autoLayout">自动排列</button>
+        <button class="btn mm-btn" data-act="fit" title="缩放至整张图全部可见">看全貌</button>
+        <span class="mm-sep"></span>
+        <button class="btn mm-btn" data-act="importFile">导入文件(只画导图)</button>
+        <button class="btn mm-btn" data-act="importText">粘贴文字(只画导图)</button>
+        <button class="btn mm-btn" data-act="save">保存</button>
+        <span class="mm-sep"></span>
+        <button class="btn mm-btn" data-act="exportJson">导出JSON</button>
+        <button class="btn mm-btn" data-act="exportSvg">导出SVG</button>
+        <button class="btn mm-btn" data-act="exportMd">导出大纲</button>
+        <input type="file" id="mm-file" multiple hidden accept=".txt,.md,.pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg,.csv" />
+      </div>
+      <p class="mm-msg" id="mm-msg">${esc(state.msg)}</p>
+      <div class="mm-body">
+        <aside class="mm-side">
+          <div class="mm-side-head">节点大纲 <span id="mm-node-count"></span></div>
+          <div class="mm-outline" id="mm-outline"></div>
+        </aside>
+        <div class="mm-canvas-wrap">
+          <div class="mm-canvas" id="mm-canvas"></div>
+          <div class="mm-detail hidden" id="mm-detail" aria-live="polite"></div>
+        </div>
+        <aside class="mm-side mm-props">
+          <div class="mm-side-head">节点属性</div>
+          <div id="mm-prop"></div>
+        </aside>
+      </div>
+      ${focus ? `<div class="mm-float">
+        <button data-act="fit" title="看全貌">⤢ 全貌</button>
+        <button data-act="autoLayout" title="自动排列">⌗ 排列</button>
+        <button data-float="zoomIn" title="放大">＋</button>
+        <button data-float="zoomOut" title="缩小">－</button>
+        <button data-float="panel" title="展开/收起编辑面板">☰ 面板</button>
+      </div>` : ''}`;
+
+    const canvas = el.querySelector('#mm-canvas');
+    const msg = el.querySelector('#mm-msg');
+    let layout = null;
+    let linkDraft = null; // 拖拽连线时的虚线段
+
+    function setMsg(s) { msg.textContent = String(s || ''); }
+    function snapshot() { state.history.push(JSON.stringify(state.tree)); if (state.history.length > 40) state.history.shift(); }
+    function undo() {
+      if (!state.history.length) { setMsg('没有可撤销的操作'); return; }
+      state.tree = JSON.parse(state.history.pop());
+      state.dirty = true; draw(); setMsg('已撤销上一步');
+    }
+    function findNode(id, parent) {
+      const bag = parent ? arr(parent.children) : [state.tree];
+      for (const n of bag) {
+        if (String(n.id) === String(id)) return { node: n, parent };
+        const hit = findNode(id, n);
+        if (hit) return hit;
+      }
+      return null;
+    }
+    function add(kind) {
+      const hit = findNode(state.selected || (state.tree && state.tree.id));
+      if (!hit) { setMsg('请先选中一个节点'); return; }
+      snapshot();
+      const n = { id: uid(), type: NEXT[hit.node.type] || 'point', title: '新节点', desc: '', children: [] };
+      if (kind === 'child') { hit.node.children = arr(hit.node.children).concat([n]); state.selected = n.id; }
+      else {
+        if (!hit.parent) { setMsg('根节点没有同级节点'); state.history.pop(); return; }
+        const idx = arr(hit.parent.children).findIndex(x => String(x.id) === String(hit.node.id));
+        hit.parent.children.splice(idx + 1, 0, n); state.selected = n.id;
+      }
+      state.dirty = true; draw(); setMsg('已添加节点，在右侧改标题与说明');
+    }
+    function remove() {
+      const hit = findNode(state.selected);
+      if (!hit) { setMsg('请先选中一个节点'); return; }
+      if (!hit.parent) { setMsg('根节点不能删除'); return; }
+      snapshot();
+      hit.parent.children = arr(hit.parent.children).filter(x => String(x.id) !== String(state.selected));
+      state.selected = String(hit.parent.id); state.dirty = true; draw(); setMsg('已删除节点（可撤销）');
+    }
+
+    function draw() {
+      layout = buildLayout(state.tree, state.collapsed);
+      canvas.innerHTML = renderSVG(layout, state.selected, state.scale, state.ox, state.oy);
+      const nodes = layout.nodes;
+      el.querySelector('#mm-node-count').textContent = '(' + nodes.length + ')';
+      el.querySelector('#mm-stats').innerHTML = `<span>节点 ${nodes.length}</span><span>层级 ${Math.max.apply(null, nodes.map(n => n.depth + 1))}</span><span>${state.dirty ? '● 未保存' : '已同步'}</span>`;
+      // 大纲
+      const ol = el.querySelector('#mm-outline');
+      ol.innerHTML = nodes.map(n => `<button class="mm-ol${n.id === state.selected ? ' is-on' : ''}" data-id="${esc(n.id)}" style="padding-left:${8 + n.depth * 14}px"
+        title="${esc(String(n.node.title || '') + (String(n.node.desc || '').trim() ? '：' + String(n.node.desc).trim() : ''))}">
+        <span class="mm-ol-dot" style="background:${branchColor(n.branch)}"></span>${esc(n.node.title || '未命名')}
+        <span class="mm-ol-fold" data-fold="${esc(n.id)}">${n.childCount ? (n.collapsed ? '+' : '−') : ''}</span>
+      </button>`).join('');
+      ol.querySelectorAll('.mm-ol').forEach(b => b.onclick = e => {
+        if (e.target.dataset.fold !== undefined) {
+          const id = e.target.dataset.fold;
+          const was = state.collapsed.has(id);
+          state.collapsed.has(id) ? state.collapsed.delete(id) : state.collapsed.add(id);
+          layout = buildLayout(state.tree, state.collapsed);
+          if (was) revealNode(id); else draw();
+          return;
+        }
+        // 大纲点选也自动展开并定位，行为与画布一致
+        const id = b.dataset.id;
+        state.selected = id;
+        expandNode(id);
+        layout = buildLayout(state.tree, state.collapsed);
+        revealNode(id);
+      });
+      // 选中节点的完整说明：节点框最多 3 行，这里给全文（自动换行、可滚动）
+      const detail = el.querySelector('#mm-detail');
+      // 仅当用户真的选中过节点才弹详情卡；不能用 tree.id 兜底，否则一进页面
+      // 根节点详情就压在画布右下角，挡住图——美观基准是「干净画布 + 按需展开」。
+      const dh = state.selected ? findNode(state.selected) : null;
+      if (dh && String(dh.node.desc || '').trim()) {
+        const path = [];
+        (function findPath(n, acc) {
+          const next = acc.concat(String(n.title || ''));
+          if (String(n.id) === String(state.selected)) { path.push.apply(path, next); return true; }
+          return arr(n.children).some(c => findPath(c, next));
+        })(state.tree, []);
+        const color = branchColor(layout.nodes.find(n => n.id === state.selected)?.branch || 0);
+        detail.innerHTML = `<div class="mm-detail-h" style="border-left-color:${color}">${esc(dh.node.title || '')}</div>
+          <div class="mm-detail-b">${esc(dh.node.desc)}</div>
+          <div class="mm-detail-m">${esc(path.join(' / '))} · ${arr(dh.node.children).length} 个子节点</div>`;
+        detail.classList.remove('hidden');
+      } else detail.classList.add('hidden');
+      // 属性面板
+      const hit = dh;
+      const prop = el.querySelector('#mm-prop');
+      if (hit) {
+        prop.innerHTML = `<label class="label">标题</label><textarea class="field" id="mm-p-title" rows="2">${esc(hit.node.title || '')}</textarea>
+          <label class="label">说明（一句话）</label><textarea class="field" id="mm-p-desc" rows="4" placeholder="写清定义 / 条件 / 公式 / 边界，不写空话">${esc(hit.node.desc || '')}</textarea>
+          <label class="label">层级</label><input class="field" value="${esc(hit.node.type || '')}" disabled />
+          <p class="kg-type">子Nodes ${arr(hit.node.children).length} 个。修改即时生效，点「保存」写入磁盘。</p>`;
+        const ti = prop.querySelector('#mm-p-title'), de = prop.querySelector('#mm-p-desc');
+        const bind = (input, key) => input.addEventListener('input', () => {
+          hit.node[key] = input.value; state.dirty = true;
+          canvas.innerHTML = renderSVG(buildLayout(state.tree, state.collapsed), state.selected, state.scale, state.ox, state.oy);
+          el.querySelector('#mm-stats').innerHTML = `<span>节点 ${layout.nodes.length}</span><span>${state.dirty ? '● 未保存' : '已同步'}</span>`;
+          const b = ol.querySelector('[data-id="' + CSS.escape(state.selected) + '"]');
+          if (b) b.childNodes[1] && (b.childNodes[1].textContent = input.value);
+        });
+        bind(ti, 'title'); bind(de, 'desc');
+      } else prop.innerHTML = '<p class="kg-type">点击画布或大纲里的节点查看属性。</p>';
+      // 交互：①拖节点改位置（写 _dx/_dy）②拖节点右侧圆点连思维链（改父子）
+      //      ③拖空白平移画布 ④滚轮以鼠标为中心缩放（只改视口，不改树）
+      function repaint() {
+        canvas.innerHTML = renderSVG(layout, state.selected, state.scale, state.ox, state.oy, linkDraft);
+      }
+      canvas.onmousedown = e => {
+        // 点节点右上角数量标记 = 折叠/展开子树（markmap foldLevel 思路）
+        const badge = e.target.closest('.mm-badge');
+        if (badge) {
+          e.preventDefault(); e.stopPropagation();
+          const bid = badge.dataset.badge;
+          const wasCollapsed = state.collapsed.has(bid);
+          state.collapsed.has(bid) ? state.collapsed.delete(bid) : state.collapsed.add(bid);
+          layout = buildLayout(state.tree, state.collapsed);
+          state.selected = bid;
+          // 展开后把节点移到左侧 1/3，给新出现的子树留视野（根治"点击后空白"）
+          if (wasCollapsed) revealNode(bid); else draw();
+          return;
+        }
+        const port = e.target.closest('.mm-port');
+        const g = e.target.closest('.mm-node');
+        if (port || g) {
+          const id = port ? port.dataset.port : g.dataset.id;
+          const hit = findNode(id);
+          if (!hit) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const isLink = !!port;
+          const sx = e.clientX, sy = e.clientY;
+          const baseDx = Number(hit.node._dx) || 0, baseDy = Number(hit.node._dy) || 0;
+          let moved = false;
+          const move = ev => {
+            const ddx = ev.clientX - sx, ddy = ev.clientY - sy;
+            if (!moved && Math.abs(ddx) + Math.abs(ddy) <= 4) return;
+            moved = true;
+            if (isLink) {
+              const from = layout.nodes.find(n => n.id === id);
+              if (!from) return;
+              linkDraft = {
+                x1: from.x + from.w, y1: from.y + from.h / 2,
+                x2: from.x + from.w + ddx / state.scale, y2: from.y + from.h / 2 + ddy / state.scale
+              };
+              repaint();
+            } else {
+              hit.node._dx = baseDx + ddx / state.scale;
+              hit.node._dy = baseDy + ddy / state.scale;
+              state.dirty = true;
+              layout = buildLayout(state.tree, state.collapsed);
+              repaint();
+            }
+          };
+          const up = ev => {
+            document.removeEventListener('mousemove', move);
+            document.removeEventListener('mouseup', up);
+            if (!moved) {
+              // 点击节点：选中 + 自动展开其子树（可逐级下钻，多层嵌套）+
+              // 把节点定位到左侧 1/3 让子树可见——用户点哪展开哪，且绝不跑空白。
+              state.selected = id;
+              const opened = expandNode(id);
+              layout = buildLayout(state.tree, state.collapsed);
+              revealNode(id);
+              if (opened) setMsg('已展开「' + String(hit.node.title || '') + '」的子节点，可继续点子节点下钻');
+              return;
+            }
+            if (isLink) {
+              const under = document.elementFromPoint(ev.clientX, ev.clientY);
+              const target = under && under.closest ? under.closest('.mm-node') : null;
+              linkDraft = null;
+              if (target && target.dataset.id !== id) {
+                snapshot();
+                const r = reparent(state.tree, id, target.dataset.id);
+                if (!r.ok) { state.history.pop(); setMsg(r.error); }
+                else { state.dirty = true; state.selected = id; setMsg('思维链已连接：' + r.from + ' → ' + r.to); }
+              }
+            } else setMsg('节点已移动 · 点「自动排列」可回到整齐布局');
+            draw();
+          };
+          document.addEventListener('mousemove', move);
+          document.addEventListener('mouseup', up);
+          return;
+        }
+        // 空白：平移画布
+        const sx = e.clientX, sy = e.clientY, bx = state.ox, by = state.oy;
+        const move = ev => { state.ox = bx + (ev.clientX - sx); state.oy = by + (ev.clientY - sy); repaint(); };
+        const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+        document.addEventListener('mousemove', move);
+        document.addEventListener('mouseup', up);
+      };
+      canvas.onwheel = e => {
+        e.preventDefault();
+        // 沉浸模式：滚轮默认 = 上下滑动（拖着看，符合"可以向上向下滑"）；
+        // Ctrl/⌘ + 滚轮 = 缩放。非沉浸模式保留旧习惯：滚轮缩放。
+        if (focus && !e.ctrlKey && !e.metaKey) {
+          state.oy -= e.deltaY;
+          state.ox -= e.deltaX;
+          repaint();
+          return;
+        }
+        const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        const wx = (mx - state.ox) / state.scale, wy = (my - state.oy) / state.scale;
+        const ns = Math.max(0.08, Math.min(3, state.scale * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+        state.scale = ns; state.ox = mx - wx * ns; state.oy = my - wy * ns;
+        repaint();
+      };
+    }
+
+    function centerOn(id) {
+      const n = layout && layout.nodes.find(x => x.id === id);
+      if (!n) return;
+      const r = canvas.getBoundingClientRect();
+      state.ox = r.width / 2 - (n.x + n.w / 2) * state.scale;
+      state.oy = r.height / 2 - (n.y + n.h / 2) * state.scale;
+      canvas.innerHTML = renderSVG(layout, state.selected, state.scale, state.ox, state.oy, linkDraft);
+    }
+    /** 展开定位：把节点放到画布左侧 1/3、垂直居中，给右侧展开的子树留出视野。
+     *  这是「点击后空白」的根治：任何展开都让节点 + 子树进入视野，不留在原视口。 */
+    function revealNode(id) {
+      const n = layout && layout.nodes.find(x => x.id === id);
+      if (!n) return;
+      const r = canvas.getBoundingClientRect();
+      state.ox = r.width * 0.28 - n.x * state.scale;
+      state.oy = r.height / 2 - (n.y + n.h / 2) * state.scale;
+      draw();
+    }
+    /** 展开某节点的子树（多级嵌套：只展开这一层，子节点可继续展开） */
+    function expandNode(id) {
+      const hit = findNode(id);
+      if (!hit || !arr(hit.node.children).length) return false;
+      if (!state.collapsed.has(id)) return false; // 已展开
+      state.collapsed.delete(id);
+      return true;
+    }
+
+    function fit(all) {
+      if (!layout) return;
+      const r = canvas.getBoundingClientRect();
+      const whole = Math.min((r.width - 48) / layout.width, (r.height - 48) / layout.height, 1.2);
+      // 美观基准：①默认必须能读字（下限 0.8）；②小树要放大占满画布，不能缩成一小坨留大片空白。
+      // whole 受限于高度会偏小；小树（整图能放进画布的）用 min(宽比,高比) 且允许放大到 1.7。
+      const byWidth = (r.width - 56) / layout.width;
+      const byHeight = (r.height - 56) / layout.height;
+      const smallTree = layout.height * 1.7 <= r.height && layout.width * 1.7 <= r.width;
+      let scale;
+      if (all) {
+        // 看全貌：整图塞进画布
+        scale = Math.max(0.12, Math.min(byWidth, byHeight, 1.7));
+      } else if (focus) {
+        // 沉浸模式：图要「放很大」占满视野，宽度优先；高度超出无所谓，滚轮可上下滑。
+        // 目标占画布宽 ~82%，封顶 1.9 避免卡片大过头。
+        scale = Math.max(0.9, Math.min(byWidth * 0.82, 1.9));
+      } else if (!smallTree) scale = Math.max(0.12, Math.min(byWidth, byHeight, 1.7));
+      else scale = Math.max(0.8, Math.min(byWidth, byHeight, 1.7));
+      state.scale = scale;
+      // 沉浸模式从顶部开始（上下滑动看全图）；其余整图居中。
+      state.ox = Math.max(16, (r.width - layout.width * scale) / 2);
+      state.oy = focus && !all ? 24 : ((r.height - layout.height * scale) / 2 > 16 ? (r.height - layout.height * scale) / 2 : 16);
+      draw();
+    }
+
+    function download(name, content, type) {
+      const url = URL.createObjectURL(new Blob([content], { type: type || 'text/plain;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    /** AI 只画导图：把文件/文字送后端，不经过 analyze，不出题。 */
+    async function aiGenerate(payload) {
+      const lc = cfg();
+      if (!lc.baseURL || !lc.model) { setMsg('请先到「设置」填 API 地址与模型名（密钥只存浏览器）'); return; }
+      state.busy = true; setMsg('LLM 正在只绘制思维导图（不出题、不做考纲）…');
+      try {
+        const body = Object.assign({ title: state.title, id: state.id, mode: 'replace', llm: lc }, payload);
+        const r = await fetch('/api/mindmap/generate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        });
+        const j = await r.json();
+        if (!r.ok || !j.ok) { setMsg('生成失败：' + String(j.error || '').slice(0, 180)); return; }
+        snapshot();
+        state.tree = j.tree; state.dirty = true; state.selected = j.tree.id; state.collapsed.clear();
+        draw();
+        const s = j.stats || {};
+        setMsg('导图已生成：' + s.chapters + ' 章 / ' + s.sections + ' 节 / ' + s.points + ' 知识点 / ' + s.nodes + ' 节点'
+          + (s.truncated ? '（语料已截断）' : '')
+          + (j.warnings && j.warnings.length ? '；提醒：' + j.warnings.join('、') : ''));
+      } catch (e) { setMsg('生成失败：' + String(e.message || e).slice(0, 160)); }
+      finally { state.busy = false; }
+    }
+
+    function importFile() {
+      const inp = el.querySelector('#mm-file');
+      inp.value = '';
+      inp.onchange = async () => {
+        const files = Array.from(inp.files || []);
+        if (!files.length) return;
+        const encoded = [];
+        for (const f of files) {
+          const buf = await f.arrayBuffer();
+          let s = ''; const bytes = new Uint8Array(buf);
+          for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+          encoded.push({ name: f.name, base64: btoa(s) });
+        }
+        aiGenerate({ files: encoded });
+      };
+      inp.click();
+    }
+
+    function importText() {
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-overlay';
+      wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+        <h2>粘贴文字 → 只画思维导图</h2>
+        <p class="kg-type">任意复制的文字都可以：讲义片段、笔记、考纲说明。LLM 只输出导图，不出题、不做考纲。</p>
+        <label class="label" for="mm-ta">文字内容</label>
+        <textarea class="field" id="mm-ta" rows="12" placeholder="把资料文字粘贴到这里…"></textarea>
+        <label class="label" for="mm-tn">资料名（可选）</label>
+        <input class="field" id="mm-tn" placeholder="如：第三章课堂笔记" />
+        <div class="qbar" style="margin-top:var(--sp-2)">
+          <button class="btn" id="mm-go">生成导图</button>
+          <button class="btn btn--ghost" id="mm-cancel">取消</button>
+        </div></div>`;
+      document.body.appendChild(wrap);
+      wrap.onclick = e => { if (e.target === wrap) wrap.remove(); };
+      wrap.querySelector('#mm-cancel').onclick = () => wrap.remove();
+      wrap.querySelector('#mm-go').onclick = () => {
+        const text = wrap.querySelector('#mm-ta').value.trim();
+        if (text.length < 10) { alert('文字太短，至少 10 字'); return; }
+        const name = wrap.querySelector('#mm-tn').value.trim();
+        wrap.remove();
+        aiGenerate({ text, textName: name || undefined });
+      };
+    }
+
+    async function save() {
+      if (!o.onSave) { setMsg('此模式没有保存通道'); return; }
+      setMsg('保存中…');
+      try {
+        const r = await o.onSave({ title: state.title, tree: state.tree, origin: state.tree && state.tree._origin || 'manual' });
+        state.dirty = false; draw();
+        setMsg('已保存：' + ((r && r.saved && r.saved.path) || '本机'));
+      } catch (e) { setMsg('保存失败：' + String(e.message || e).slice(0, 160)); }
+    }
+
+    const actions = {
+      addChild: () => add('child'), addSibling: () => add('sibling'), delete: remove, undo,
+      autoLayout: () => {
+        snapshot();
+        const n = clearOffsets(state.tree);
+        if (!n) state.history.pop();
+        else state.dirty = true;
+        draw();
+        setMsg(n ? ('已自动排列，清除 ' + n + ' 处手工偏移（可撤销）') : '节点都已在自动布局位置');
+      },
+      fit: () => fit(true), importFile, importText, save,
+      rename: () => { const h = findNode(state.selected); if (h) { draw(); el.querySelector('#mm-p-title').focus(); } },
+      exportJson: () => download('mindmap-' + state.id + '.json', JSON.stringify(state.tree, null, 2), 'application/json'),
+      exportSvg: () => download('mindmap-' + state.id + '.svg', exportSVG(buildLayout(state.tree, state.collapsed), state.title), 'image/svg+xml'),
+      exportMd: () => download('mindmap-' + state.id + '.md', toMarkdown(state.tree), 'text/markdown')
+    };
+    el.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+      if (state.busy) return;
+      const f = actions[b.dataset.act]; if (f) f();
+    });
+    // 沉浸模式的悬浮条：缩放 + 展开/收起编辑面板
+    function zoomBy(k) {
+      const r = canvas.getBoundingClientRect();
+      const ns = Math.max(0.12, Math.min(3, state.scale * k));
+      const mx = r.width / 2, my = r.height / 2;
+      state.ox = mx - (mx - state.ox) * (ns / state.scale);
+      state.oy = my - (my - state.oy) * (ns / state.scale);
+      state.scale = ns; draw();
+    }
+    el.querySelectorAll('[data-float]').forEach(b => b.onclick = () => {
+      const a = b.dataset.float;
+      if (a === 'zoomIn') zoomBy(1.2);
+      else if (a === 'zoomOut') zoomBy(1 / 1.2);
+      else if (a === 'panel') el.classList.toggle('mm-panel-open');
+    });
+    document.addEventListener('keydown', e => {
+      if (!el.isConnected) return;
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+      if (e.key === 'Delete' && state.selected) remove();
+      if (e.key === 'Enter' && state.selected) { e.preventDefault(); add('child'); }
+    });
+
+    draw();
+    fit(); // 首次进入就自适应：不自适应时右侧深层节点会被画布裁掉
+    return {
+      state, draw,
+      setTree(t) { snapshot(); state.tree = t; state.selected = t && t.id; draw(); },
+      destroy() { el.innerHTML = ''; }
+    };
+  }
+
+  global.MindmapStudio = {
+    mount, buildLayout, renderSVG, exportSVG, toMarkdown, sampleTree, FILL, foldSet,
+    // 供测试与外部脚本复用的纯函数
+    reparent, clearOffsets, branchColor, wrapLines, linkPath, NODE_W, GAP_X
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function(){var DATA={"id":"review-lib-features","title":"复习图书馆·重点功能","tree":{"id":"r","type":"root","title":"复习图书馆","desc":"统一核心、五种入口：整本书读成导图与题卡，先答后揭，按记忆曲线复习。","children":[{"id":"c1","type":"chapter","title":"建书与导入","desc":"一本书=真实资料+整本分析；文件本地落盘，图片按摘要去重。","children":[{"id":"c1s1","type":"section","title":"多格式资料","desc":"PDF、PPT、Word、图片、字幕都能进；扫描件走视觉识别。","children":[{"id":"c1s1p1","type":"point","title":"图片原字节","desc":"图片取原始字节，摘要一致不重画，避免图题错位。","children":[]},{"id":"c1s1p2","type":"point","title":"整书一次分析","desc":"整本书读成整体再输出结构，不分层割裂，走官方提示词。","children":[]}]},{"id":"c1s2","type":"section","title":"材料边界","desc":"分析前列出纳入哪些资料，没勾的不会被偷偷读进去。","children":[]}]},{"id":"c2","type":"chapter","title":"六面同一分析","desc":"导图、提纲、题型、考点、考纲、出处是同一分析的六面。","children":[{"id":"c2s1","type":"section","title":"思维导图","desc":"章到知识点层层展开，三种布局；节点短标签不吞字。","children":[{"id":"c2s1p1","type":"point","title":"独立导图","desc":"书架层有全局导图不依赖单书；书内导图与书数据同源。","children":[]},{"id":"c2s1p2","type":"point","title":"缩放拖拽","desc":"滚轮缩放、拖节点、看全貌；大树默认折三层按需展开。","children":[]}]},{"id":"c2s2","type":"section","title":"考点与考纲","desc":"考点与考纲分析后自动补齐，给必背解释与自编例题。","children":[]}]},{"id":"c3","type":"chapter","title":"练习与复习闭环","desc":"答案答题前不下发，四档自评重排复习，书架显示到期数。","children":[{"id":"c3s1","type":"section","title":"先答后揭","desc":"题干与配图一起下发，交卷前无答案；批改给三档判定。","children":[{"id":"c3s1p1","type":"point","title":"巩固卷","desc":"只针对薄弱点出题，每点一题，不机械重复整套卷。","children":[]},{"id":"c3s1p2","type":"point","title":"幂等批改","desc":"同卷重复交卷不会记成多次失误，避免误标顽固项。","children":[]}]},{"id":"c3s2","type":"section","title":"四档自评","desc":"闪卡看完答案按四档自评，下次复习时间立刻重排。","children":[]},{"id":"c3s3","type":"section","title":"今日到期","desc":"顶部跨书汇总今天到期卡数，不用逐本深入练习页找。","children":[]}]},{"id":"c4","type":"chapter","title":"唯一核心多入口","desc":"能力只在 core 定义一次，五种入口都是薄适配。","children":[{"id":"c4s1","type":"section","title":"五种形态","desc":"工作台是默认首页；桌面、插件、CLI、HTTP 共用书库。","children":[]},{"id":"c4s2","type":"section","title":"版本单一真源","desc":"版本号只写根配置一处，同步脚本传播，测试查漂移。","children":[]}]},{"id":"c5","type":"chapter","title":"密钥与数据自主","desc":"服务端持密钥，前端只看掩码；资料与备份全在本机。","children":[{"id":"c5s1","type":"section","title":"密钥不落盘","desc":"密钥单独存会话；写文件、日志与错误回显都抹掉。","children":[]},{"id":"c5s2","type":"section","title":"整库备份","desc":"导出单个 JSON 含资料原件；恢复只认替换，原子写文件。","children":[]}]}]},"foldLevel":3};
+MindmapStudio.mount(document.getElementById("app"),
+{id:DATA.id,title:DATA.title,tree:DATA.tree,foldLevel:DATA.foldLevel,focus:true,standalone:true,onSave:function(){}});
+})();
+</script></body></html>

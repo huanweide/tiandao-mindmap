@@ -1,0 +1,175 @@
+{
+  "id": "review-lib-features",
+  "title": "复习图书馆·重点功能",
+  "origin": "agent-skill",
+  "tree": {
+    "id": "r",
+    "type": "root",
+    "title": "复习图书馆",
+    "desc": "统一核心、五种入口：整本书读成导图与题卡，先答后揭，按记忆曲线复习。",
+    "children": [
+      {
+        "id": "c1",
+        "type": "chapter",
+        "title": "建书与导入",
+        "desc": "一本书=真实资料+整本分析；文件本地落盘，图片按摘要去重。",
+        "children": [
+          {
+            "id": "c1s1",
+            "type": "section",
+            "title": "多格式资料",
+            "desc": "PDF、PPT、Word、图片、字幕都能进；扫描件走视觉识别。",
+            "children": [
+              {
+                "id": "c1s1p1",
+                "type": "point",
+                "title": "图片原字节",
+                "desc": "图片取原始字节，摘要一致不重画，避免图题错位。",
+                "children": []
+              },
+              {
+                "id": "c1s1p2",
+                "type": "point",
+                "title": "整书一次分析",
+                "desc": "整本书读成整体再输出结构，不分层割裂，走官方提示词。",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "c1s2",
+            "type": "section",
+            "title": "材料边界",
+            "desc": "分析前列出纳入哪些资料，没勾的不会被偷偷读进去。",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "type": "chapter",
+        "title": "六面同一分析",
+        "desc": "导图、提纲、题型、考点、考纲、出处是同一分析的六面。",
+        "children": [
+          {
+            "id": "c2s1",
+            "type": "section",
+            "title": "思维导图",
+            "desc": "章到知识点层层展开，三种布局；节点短标签不吞字。",
+            "children": [
+              {
+                "id": "c2s1p1",
+                "type": "point",
+                "title": "独立导图",
+                "desc": "书架层有全局导图不依赖单书；书内导图与书数据同源。",
+                "children": []
+              },
+              {
+                "id": "c2s1p2",
+                "type": "point",
+                "title": "缩放拖拽",
+                "desc": "滚轮缩放、拖节点、看全貌；大树默认折三层按需展开。",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "c2s2",
+            "type": "section",
+            "title": "考点与考纲",
+            "desc": "考点与考纲分析后自动补齐，给必背解释与自编例题。",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "type": "chapter",
+        "title": "练习与复习闭环",
+        "desc": "答案答题前不下发，四档自评重排复习，书架显示到期数。",
+        "children": [
+          {
+            "id": "c3s1",
+            "type": "section",
+            "title": "先答后揭",
+            "desc": "题干与配图一起下发，交卷前无答案；批改给三档判定。",
+            "children": [
+              {
+                "id": "c3s1p1",
+                "type": "point",
+                "title": "巩固卷",
+                "desc": "只针对薄弱点出题，每点一题，不机械重复整套卷。",
+                "children": []
+              },
+              {
+                "id": "c3s1p2",
+                "type": "point",
+                "title": "幂等批改",
+                "desc": "同卷重复交卷不会记成多次失误，避免误标顽固项。",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "c3s2",
+            "type": "section",
+            "title": "四档自评",
+            "desc": "闪卡看完答案按四档自评，下次复习时间立刻重排。",
+            "children": []
+          },
+          {
+            "id": "c3s3",
+            "type": "section",
+            "title": "今日到期",
+            "desc": "顶部跨书汇总今天到期卡数，不用逐本深入练习页找。",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "type": "chapter",
+        "title": "唯一核心多入口",
+        "desc": "能力只在 core 定义一次，五种入口都是薄适配。",
+        "children": [
+          {
+            "id": "c4s1",
+            "type": "section",
+            "title": "五种形态",
+            "desc": "工作台是默认首页；桌面、插件、CLI、HTTP 共用书库。",
+            "children": []
+          },
+          {
+            "id": "c4s2",
+            "type": "section",
+            "title": "版本单一真源",
+            "desc": "版本号只写根配置一处，同步脚本传播，测试查漂移。",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "type": "chapter",
+        "title": "密钥与数据自主",
+        "desc": "服务端持密钥，前端只看掩码；资料与备份全在本机。",
+        "children": [
+          {
+            "id": "c5s1",
+            "type": "section",
+            "title": "密钥不落盘",
+            "desc": "密钥单独存会话；写文件、日志与错误回显都抹掉。",
+            "children": []
+          },
+          {
+            "id": "c5s2",
+            "type": "section",
+            "title": "整库备份",
+            "desc": "导出单个 JSON 含资料原件；恢复只认替换，原子写文件。",
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}
