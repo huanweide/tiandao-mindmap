@@ -1,22 +1,91 @@
+<div align="center">
+
 # 复习图书馆 · 思维导图
-> 🌐 English: [README_EN.md](./README_EN.md)
->
-> 本仓库是「复习图书馆」家族的**思维导图 / 资料整理**项目（网页工作台，默认 `127.0.0.1:5178`）：导入资料 → 整本分析 → 可层层展开的思维导图 + 题型索引。答题闯关与真题模拟考在另一个仓库 [review-library](https://github.com/huanweide/review-library)（默认 `127.0.0.1:8000`）。
 
-统一复习资料项目（v1.8.2）：导入 PDF / PPT / Word / 图片 → 建一本书 → 大模型把整本书**整体分析**（不分层）→ 可层层展开的思维导图 + 题型分类索引。桌面端 / HTTP / DSH 插件 / 专家形态都只是这个统一项目的入口，共用同一套 `core/`。一句话定位：
-
-> 一本「书」= 用户导入的若干资料 + 大模型对整本书的整体分析结果。不分层、不割裂：先把整本书读成一个整体，再输出可层层展开的知识结构与按题型归类的索引。DSH 插件不是独立引擎，只是入口之一。
-
-**版本与形态的唯一权威说明**：`plugins/README.md`。版本号唯一真源是根 `package.json`，改版本只改这一处，跑 `npm run versions:sync` 即机械传播；`npm test` 的 `pretest` 会自动同步并跑 `check-versions` 检测漂移。
-
-> 说明：下面「核心理念」及 v0.5–v0.8 各章是分层架构时期的历史记录，保留作演进依据；**当前架构以 `core/` 与 `plugins/README.md` 为准**，历史章节里的「分层」「L1/L2/L3」不再适用于统一核心。
+**把一摞课件读成一个整体，再投影成漏不掉的思维导图与按题型归类的索引。本地运行，资料不出门。**
 
 [![version](https://img.shields.io/badge/version-1.8.2-blue.svg)](package.json)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-30%2F30%20suites-brightgreen.svg)](#测试)
+[![tests](https://img.shields.io/badge/tests-31%2F31%20suites-brightgreen.svg)](#测试)
+[![node](https://img.shields.io/badge/node-20%2B-5FA04E?logo=node.js&logoColor=white)](package.json)
 [![offline-first](https://img.shields.io/badge/offline--first-local%20only-orange.svg)](#核心能力)
 
+[三张图看懂](#三张图看懂) · [谁该用](#谁该用--谁先别用) · [优势](#它凭什么不一样) · [重点功能](#重点功能梳理一张图看懂) · [真实截图](#真实截图) · [English](./README_EN.md)
+
+</div>
+
+> 本仓库是「复习图书馆」家族的**思维导图 / 资料整理**项目（网页工作台，默认 `127.0.0.1:5178`）：导入资料 → 整本分析 → 可层层展开的思维导图 + 题型索引。答题闯关与真题模拟考在另一个仓库 [review-library](https://github.com/huanweide/review-library)（默认 `127.0.0.1:8000`）。
+
+## 三张图看懂
+
+三张图分别是**功能流程、简化架构、快速上手**，按项目真实源码生成，每个节点都标了对应文件与行号（可编辑数据见 `docs/readme-visuals/visuals.json`）。明暗双主题。
+
+### 一本书：从资料到导图再到记得住
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-visuals/overview.dark.svg">
+  <img alt="复习图书馆·思维导图 — 资料 → 导图 → 记得住" src="docs/readme-visuals/overview.light.svg" width="820">
+</picture>
+
+### 唯一核心，四种入口薄适配
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-visuals/architecture.dark.svg">
+  <img alt="复习图书馆·思维导图 — 一个核心，四种入口" src="docs/readme-visuals/architecture.light.svg" width="820">
+</picture>
+
+### 第一次跑通
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-visuals/quickstart.dark.svg">
+  <img alt="复习图书馆·思维导图 — 第一次跑通：三步" src="docs/readme-visuals/quickstart.light.svg" width="820">
+</picture>
+
+## 谁该用 / 谁先别用
+
+**适合你**：
+
+- 期末或考研前，手上是一堆 PDF、课件、扫描件，想先把它们读成一张能看懂的图，而不是逐页硬啃。
+- 希望导图、提纲、题型、考点、考纲、出处**来自同一次分析**，改一处不会各说各话。
+- 不想把资料上传到别人的服务器：书和图片都落在本机目录，密钥只由本地服务持有。
+
+**暂时不适合你**：
+
+- 想在手机上讲课时现场批注、多人协同编辑的人——这是单机工作台。
+- 只想要「一句话总结这篇文章」的人——这里要的是一次完整分析，慢但全。
+- 需要复杂排版出版的人——产出是可点开的导图与索引，不是排版软件。
+
+## 它凭什么不一样
+
+| 差异点 | 通用 AI 总结 / 聊天 | 笔记软件 | 闪卡工具 | 复习图书馆 · 思维导图 |
+|---|---|---|---|---|
+| 输入一堆资料 | 要你自己贴、自己切 | 手动录入或装插件 | 不做资料整理 | 拖进去即可，原件按内容摘要去重 |
+| 思维导图 | 给一段文字树，粘不过来 | 手动画 | 一般没有 | 从整本分析直接出，层层可展开、可导出 |
+| 题目从哪来 | 模型现编 | 无 | 自己制卡 | 从资料里按题型归类，每题标出处 |
+| 答案会不会提前露 | 无所谓 | 无 | 通常直接给 | 答题前不下发，交卷后才给三档判定 |
+| 数据在哪 | 在服务商那边 | 多在云 | 本地 | 本机目录 + 原子写，断电不留半截 |
+
+四条硬实现，源码里都能查到：
+
+1. **唯一核心**：能力只在 `core/` 定义一次，网页工作台、桌面端、DSH 插件、CLI、HTTP 都是薄适配——同一份数据，不会改一处坏三处。
+2. **图跟题走**：Office 文件里的图片取**原始字节**（摘要一致就不重画不重编码），题卡里图和题贴在一起，不会张冠李戴。
+3. **答案不下发**：练习与巩固卷的答案只留在后端，前端拿到的永远是脱敏试卷；交卷后才给判定。
+4. **落盘不怕断电**：写文件先写临时文件再原子替换，书不会被写坏半截。
+
+## 按你的处境挑功能
+
+| 我刚… | 该用哪个 |
+|---|---|
+| 把一摞课件丢进电脑 | 新建书 → 导入资料 → 整体分析 |
+| 想要一张能点开的全景图 | 书详情 → 思维导图（滚轮缩放、拖节点、快照导出） |
+| 想知道这章会怎么考 | 题型页（按题型归类，标明出处） |
+| 想按考点背 | 考点大全 / 考纲（逐点必背解释与例题） |
+| 想练两道 | 练习（先答后揭、四档自评） |
+| 不知道从哪复习起 | 今日到期（跨书汇总到期卡） |
+
 ## 重点功能梳理（一张图看懂）
+
+下面是**细节版**：三张图是俯瞰，这张交互导图可以点开每一枝看它到底怎么运作。
 
 ![复习图书馆重点功能导图](docs/screenshots/feature-mindmap-2026-12.png)
 
@@ -31,6 +100,26 @@
 | 密钥与数据自主 | 服务端单一权威持密钥、前端只看掩码；整库备份导出单个 JSON 含资料原件，恢复只认替换 | 设置 → 模型配置 / 数据备份 |
 
 原则一句话：**先把整本书读成一个整体，再把同一个整体投影成六种可学的形态，最后用答题与排程把它变成记得住的东西。**
+
+> 一本「书」= 用户导入的若干资料 + 大模型对整本书的整体分析结果。不分层、不割裂：先把整本书读成一个整体，再输出可层层展开的知识结构与按题型归类的索引。桌面端 / HTTP / DSH 插件 / 专家形态都只是入口，共用同一套 `core/`。
+>
+> 版本与形态的唯一权威说明见 `plugins/README.md`；版本号唯一真源是根 `package.json`，改版本只改这一处，跑 `npm run versions:sync` 机械传播，`npm test` 的 `pretest` 会自动检测漂移。
+>
+> 下面「核心理念」及 v0.5–v0.8 各章是分层架构时期的历史记录，保留作演进依据；当前架构以 `core/` 与 `plugins/README.md` 为准。
+
+## 真实截图
+
+2026-12 真机实拍，数据来自本地真实书库（2 本书、24 份资料、146 题、193 张题图），非示意图。
+
+| 统一工作台 | 书架 | 思维导图 |
+|---|---|---|
+| ![统一工作台](docs/screenshots/workbench-home-2026-12.png) | ![书架](docs/screenshots/shelf-2026-12.png) | ![思维导图](docs/screenshots/mindmap-2026-12.png) |
+
+| 题型索引 | 课堂：一讲一知识点 | 答完才给解析 |
+|---|---|---|
+| ![题型索引](docs/screenshots/question-index-2026-12.png) | ![课堂](docs/screenshots/classroom-question-2026-12.png) | ![判分与解析](docs/screenshots/classroom-answer-2026-12.png) |
+
+后两张是「先答后揭」的证据：答题前只给题干、四个选项和出处（【P.10】）；点提交后才出现答案说明、分步解法、思路与易错。答案在交卷前不会下发到前端。
 
 ---
 
