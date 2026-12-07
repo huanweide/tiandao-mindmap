@@ -10,36 +10,35 @@
 [![node](https://img.shields.io/badge/node-20%2B-5FA04E?logo=node.js&logoColor=white)](package.json)
 [![offline-first](https://img.shields.io/badge/offline--first-local%20only-orange.svg)](#核心能力)
 
-[三张图看懂](#三张图看懂) · [谁该用](#谁该用--谁先别用) · [优势](#它凭什么不一样) · [重点功能](#重点功能梳理一张图看懂) · [真实截图](#真实截图) · [English](./README_EN.md)
+[真机截图](#真机截图一本书从头走到尾) · [谁该用](#谁该用--谁先别用) · [优势](#它凭什么不一样) · [重点功能](#重点功能梳理一张图看懂) · [真实截图](#真机截图一本书从头走到尾) · [English](./README_EN.md)
 
 </div>
 
 > 本仓库是「复习图书馆」家族的**思维导图 / 资料整理**项目（网页工作台，默认 `127.0.0.1:5178`）：导入资料 → 整本分析 → 可层层展开的思维导图 + 题型索引。答题闯关与真题模拟考在另一个仓库 [review-library](https://github.com/huanweide/review-library)（默认 `127.0.0.1:8000`）。
 
-## 三张图看懂
+## 真机截图：一本书从头走到尾
 
-三张图分别是**功能流程、简化架构、快速上手**，按项目真实源码生成，每个节点都标了对应文件与行号（可编辑数据见 `docs/readme-visuals/visuals.json`）。明暗双主题。
+七张都是 2026-12 在隔离浏览器里真跑的 `1280×720` 实拍，数据来自本地真实书库（2 本书、24 份资料、146 题、193 张题图），不是示意图。
 
-### 一本书：从资料到导图再到记得住
+**① 统一工作台 → ② 书架 → ③ 整本分析出导图 → ④ 题型索引 → ⑤ 课堂讲知识点 → ⑥ 答完才给解析**
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-visuals/overview.dark.svg">
-  <img alt="复习图书馆·思维导图 — 资料 → 导图 → 记得住" src="docs/readme-visuals/overview.light.svg" width="820">
-</picture>
+| ① 统一工作台（默认首页） | ② 书架：每本书显示今天该复习几张 |
+|---|---|
+| ![统一工作台](docs/screenshots/workbench-home-2026-12.png) | ![书架](docs/screenshots/shelf-2026-12.png) |
 
-### 唯一核心，四种入口薄适配
+| ③ 思维导图：层层展开、可缩放拖拽 | ④ 题型索引：按题型归类、标出处 |
+|---|---|
+| ![思维导图](docs/screenshots/mindmap-2026-12.png) | ![题型索引](docs/screenshots/question-index-2026-12.png) |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-visuals/architecture.dark.svg">
-  <img alt="复习图书馆·思维导图 — 一个核心，四种入口" src="docs/readme-visuals/architecture.light.svg" width="820">
-</picture>
+| ⑤ 课堂：一个知识点一屏讲透 | ⑥ 答完才出现答案、分步解法与易错 |
+|---|---|
+| ![课堂题卡](docs/screenshots/classroom-question-2026-12.png) | ![判分与解析](docs/screenshots/classroom-answer-2026-12.png) |
 
-### 第一次跑通
+| 重点功能全景（23 节点交互导图） | |
+|---|---|
+| ![重点功能导图](docs/screenshots/feature-mindmap-2026-12.png) | |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-visuals/quickstart.dark.svg">
-  <img alt="复习图书馆·思维导图 — 第一次跑通：三步" src="docs/readme-visuals/quickstart.light.svg" width="820">
-</picture>
+前两张就是「先答后揭」的证据：答题前只给题干、四个选项和出处（题卡上标着【P.10】）；点提交后才出现答案说明、分步解法、思路与易错。答案在交卷前不会下发到前端。
 
 ## 谁该用 / 谁先别用
 
@@ -106,22 +105,6 @@
 > 版本与形态的唯一权威说明见 `plugins/README.md`；版本号唯一真源是根 `package.json`，改版本只改这一处，跑 `npm run versions:sync` 机械传播，`npm test` 的 `pretest` 会自动检测漂移。
 >
 > 下面「核心理念」及 v0.5–v0.8 各章是分层架构时期的历史记录，保留作演进依据；当前架构以 `core/` 与 `plugins/README.md` 为准。
-
-## 真实截图
-
-2026-12 真机实拍，数据来自本地真实书库（2 本书、24 份资料、146 题、193 张题图），非示意图。
-
-| 统一工作台 | 书架 | 思维导图 |
-|---|---|---|
-| ![统一工作台](docs/screenshots/workbench-home-2026-12.png) | ![书架](docs/screenshots/shelf-2026-12.png) | ![思维导图](docs/screenshots/mindmap-2026-12.png) |
-
-| 题型索引 | 课堂：一讲一知识点 | 答完才给解析 |
-|---|---|---|
-| ![题型索引](docs/screenshots/question-index-2026-12.png) | ![课堂](docs/screenshots/classroom-question-2026-12.png) | ![判分与解析](docs/screenshots/classroom-answer-2026-12.png) |
-
-后两张是「先答后揭」的证据：答题前只给题干、四个选项和出处（【P.10】）；点提交后才出现答案说明、分步解法、思路与易错。答案在交卷前不会下发到前端。
-
----
 
 ## 为什么这个项目值得 ⭐
 
